@@ -308,6 +308,19 @@ function hangOrnament(deco) {
   ornLayer.add(orn);
   pickable.push(orn);
 
+  // generous invisible tap target so a finger can find a ~10px ornament
+  const c = bb.getCenter(new THREE.Vector3()).add(orn.position);
+  const size = bb.getSize(new THREE.Vector3());
+  const hitR = Math.max(0.28, size.length() * 0.95);
+  const hit = new THREE.Mesh(
+    new THREE.SphereGeometry(hitR, 8, 6),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  hit.position.copy(c);
+  hit.userData.deco = deco;
+  ornLayer.add(hit);
+  pickable.push(hit);
+
   const thread = new THREE.Mesh(
     new THREE.CylinderGeometry(0.006, 0.006, 0.26, 6),
     new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.9 })
