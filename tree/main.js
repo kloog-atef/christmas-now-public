@@ -467,6 +467,20 @@ renderer.domElement.addEventListener('pointerdown', (event) => {
   if (near) openSheet(near.userData.deco);
 });
 
+// ------------------------------------------------------- embed -> app channel
+// When the scene runs inside the app, tell it when the tree changed so the
+// native header never goes stale.
+function notifyParent(payload) {
+  try {
+    if (window.Cn2Channel && window.Cn2Channel.postMessage) {
+      window.Cn2Channel.postMessage(JSON.stringify(payload));
+    }
+  } catch (e) {}
+  try {
+    if (window.parent && window.parent !== window) window.parent.postMessage(payload, '*');
+  } catch (e) {}
+}
+
 // --------------------------------------------------------------------- add
 async function firstFreeSlot() {
   const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/first_free_slot', {
@@ -505,6 +519,7 @@ async function addOrnament(catalogKey, name, message) {
     throw new Error(code);
   }
   await loadDecorations();
+  notifyParent({ type: 'cn2:updated', slug: SLUG, action: 'added' });
 }
 
 // ------------------------------------------------------------------- loop
