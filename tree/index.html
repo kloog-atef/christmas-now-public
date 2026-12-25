@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>شجرة الكريسماس</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #071b33; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif;
+    color: #eaf2ff;
+  }
+  canvas { display: block; position: fixed; inset: 0; }
+  #top {
+    position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0;
+    padding: 18px 20px 0; text-align: center; pointer-events: none;
+  }
+  #title { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  #count { margin-top: 6px; font-size: 14px; opacity: .78; }
+  #bottom {
+    position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0));
+    display: flex; gap: 10px; justify-content: center; padding: 0 16px;
+  }
+  button {
+    font: inherit; font-size: 16px; font-weight: 700; border: 0; border-radius: 16px;
+    padding: 14px 22px; color: #fff; background: #b3122b; cursor: pointer;
+    box-shadow: 0 8px 26px rgba(0,0,0,.38);
+  }
+  button.ghost { background: rgba(255,255,255,.14); backdrop-filter: blur(6px); }
+  .panel {
+    position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10,26,44,.97);
+    border-radius: 24px 24px 0 0; padding: 22px 22px calc(26px + env(safe-area-inset-bottom, 0));
+    transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 -12px 40px rgba(0,0,0,.5); max-height: 82vh; overflow-y: auto;
+  }
+  .panel.open { transform: translateY(0); }
+  .panel h3 { margin: 0 0 4px; font-size: 20px; }
+  .panel .from { font-size: 13px; opacity: .7; margin-bottom: 12px; }
+  .panel .msg { font-size: 19px; line-height: 1.6; }
+  .panel .reply {
+    margin-top: 16px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(212,160,23,.16); border: 1px solid rgba(212,160,23,.35); font-size: 16px;
+  }
+  .panel input, .panel textarea {
+    width: 100%; font: inherit; font-size: 16px; color: #fff; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 12px 14px; margin-top: 10px;
+  }
+  .panel textarea { min-height: 92px; resize: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    font-size: 14px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.16); cursor: pointer;
+  }
+  .chip.sel { background: #b3122b; border-color: #b3122b; }
+  .err { color: #ffb4b4; font-size: 14px; margin-top: 10px; min-height: 18px; }
+  .close { position: absolute; top: 12px; left: 16px; background: none; box-shadow: none; padding: 6px; font-size: 20px; color: #9fb3cc; }
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="title">…</div>
+  <div id="count"></div>
+</div>
+<div id="bottom">
+  <button id="add-btn">أضف تزيينة</button>
+</div>
+
+<div class="panel" id="sheet">
+  <button class="close" data-close="sheet">✕</button>
+  <h3 id="sheet-name"></h3>
+  <div class="from">كتب لك</div>
+  <div class="msg" id="sheet-msg"></div>
+  <div class="reply" id="sheet-reply"></div>
+</div>
+
+<div class="panel" id="form">
+  <button class="close" data-close="form">✕</button>
+  <h3>علّق تزيينة</h3>
+  <div class="from">اسمك والرسالة هيظهروا جوه التزيينة</div>
+  <div class="chips" id="chips"></div>
+  <input id="name" placeholder="اسمك" maxlength="60" />
+  <textarea id="message" placeholder="رسالتك" maxlength="500"></textarea>
+  <div class="err" id="err"></div>
+  <button id="send" style="width:100%;margin-top:12px">علّقها على الشجرة</button>
+</div>
+
+<script type="module" src="./main.js"></script>
+<script>
+  const chips = document.getElementById('chips');
+  let picked = 'orn_candy_cane';
+  const CATALOG = [
+    ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
+    ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_heart', 'قلب'],
+    ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
+  ];
+  for (const [key, label] of CATALOG) {
+    const el = document.createElement('div');
+    el.className = 'chip' + (key === picked ? ' sel' : '');
+    el.textContent = label;
+    el.onclick = () => {
+      picked = key;
+      [...chips.children].forEach((c) => c.classList.remove('sel'));
+      el.classList.add('sel');
+    };
+    chips.appendChild(el);
+  }
+  document.getElementById('add-btn').onclick = () => document.getElementById('form').classList.add('open');
+  document.querySelectorAll('[data-close]').forEach((b) => {
+    b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
+  });
+  document.getElementById('sheet').addEventListener('click', (e) => {
+    if (e.target.id === 'sheet') e.currentTarget.classList.remove('open');
+  });
+  document.getElementById('send').onclick = async () => {
+    const name = document.getElementById('name').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const err = document.getElementById('err');
+    err.textContent = '';
+    if (!name) { err.textContent = 'اكتب اسمك'; return; }
+    if (!message) { err.textContent = 'اكتب رسالتك'; return; }
+    document.getElementById('send').disabled = true;
+    try {
+      await window.__app.addOrnament(picked, name, message);
+      document.getElementById('form').classList.remove('open');
+      document.getElementById('message').value = '';
+    } catch (e) {
+      const code = String(e.message || e);
+      err.textContent =
+        code.includes('slot') || code.includes('full') ? 'الشجرة اتملت، جرب شجرة تانية'
+        : code.includes('rate') ? 'علّقت كتير في وقت قصير، استنى شوية'
+        : 'مش قادر أعلقها دلوقتي، جرب تاني';
+    } finally {
+      document.getElementById('send').disabled = false;
+    }
+  };
+</script>
+</body>
+</html>
