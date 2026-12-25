@@ -146,18 +146,18 @@ function makeTree(p) {
       const rr = env(y) * rng(0.62, 0.90);
       const warmth = rnd();
       const warm = warmth > 0.82 ? 0xffc884 : (warmth > 0.36 ? 0xffab5e : 0xff9440);
-      const power = warmth > 0.82 ? 0.95 : (warmth > 0.36 ? 0.78 : 0.60);
+      const power = warmth > 0.82 ? 1.20 : (warmth > 0.36 ? 0.98 : 0.78);
       const m = new THREE.MeshStandardMaterial({ color: 0xffc98d, emissive: warm, emissiveIntensity: power, roughness: 0.5 });
       const b = new THREE.Mesh(bulbGeo, m);
       b.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr);
-      b.scale.setScalar(rng(0.0115, 0.0170));
+      b.scale.setScalar(rng(0.0125, 0.0190));
       g.add(b);
     }
   }
   return g;
 }
 
-const classic = { name:'classic', h:3.95, r:1.34, taper:0.92, tiers:7.0, layerTaper:0.44, asym:0.05, whorls:64, dens:34, step:0.032, strands:190 };
+const classic = { name:'classic', h:3.95, r:1.34, taper:0.92, tiers:7.0, layerTaper:0.44, asym:0.05, whorls:64, dens:34, step:0.032, strands:240 };
 const tree = makeTree(classic);
 tree.scale.setScalar(4.30 / classic.h);
 scene.add(tree);
@@ -190,8 +190,31 @@ gift(0.50*GS, 0.31*GS, 0.37*GS, 0.34, 1.50, 0xE8E0CE, 0xB03A2E, 0.34);
 gift(0.32*GS, 0.24*GS, 0.30*GS, 0.95, 1.26, 0x2C6350, 0xE2C27A, -0.3);
 gift(0.27*GS, 0.42*GS, 0.27*GS, 0.00, 1.10, 0xB03A2E, 0xF2E9D6, 0.1);
 
-const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.30 }));
-catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.002; catcher.receiveShadow = true; scene.add(catcher);
+// snow drift at the foot of the tree: a soft mound that fades to nothing at its rim
+const GROUND_R = 2.75;
+const groundGeo = new THREE.CircleGeometry(GROUND_R, 96);
+{
+  const pos = groundGeo.attributes.position;
+  const col = new Float32Array(pos.count * 4);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const r = Math.hypot(x, y);
+    const f = Math.min(1, Math.max(0, 1 - r / GROUND_R));
+    const drift = 0.105 * Math.pow(f, 1.5) + 0.030 * Math.sin(x * 2.1 + 0.6) * Math.cos(y * 2.4) * f + 0.018 * Math.sin(x * 6.1) * Math.sin(y * 5.3) * f;
+    pos.setZ(i, Math.max(0, drift));
+    let a = (1 - r / GROUND_R);
+    a = Math.min(1, Math.max(0, (a - 0.06) / 0.52)); a = a * a * (3 - 2 * a);
+    col[i*4] = 0.93; col[i*4+1] = 0.96; col[i*4+2] = 1.0; col[i*4+3] = a;
+  }
+  groundGeo.computeVertexNormals();
+  groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+}
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, transparent: true, roughness: 0.9, metalness: 0.0 });
+const snowGround = new THREE.Mesh(groundGeo, groundMat);
+snowGround.rotation.x = -Math.PI / 2; snowGround.receiveShadow = true; scene.add(snowGround);
+
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShadowMaterial({ opacity: 0.16 }));
+catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.14; catcher.receiveShadow = true; scene.add(catcher);
 
 
 import { ORNAMENTS } from './shapes.js';
