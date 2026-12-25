@@ -354,7 +354,7 @@ async function loadDecorations() {
     SUPABASE_URL +
       '/rest/v1/tree_decorations?tree_id=eq.' +
       treeRow.id +
-      '&select=slot,catalog_key,pos_x,pos_y,pos_z,tree_greetings(sender_name,message,owner_reply)&order=slot',
+      '&select=slot,catalog_key,pos_x,pos_y,pos_z,tree_greetings(sender_name,message,owner_reply,created_at)&order=slot',
     { headers: HEADERS }
   );
   const rows = await res.json();
@@ -372,10 +372,35 @@ async function loadDecorations() {
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
+const SHAPE_AR = {
+  orn_candy_cane: 'عصاية سكر', orn_bauble: 'كرة', orn_star: 'نجمة', orn_snowman: 'رجل تلج',
+  orn_bell: 'جرس', orn_heart: 'قلب', orn_gift_box: 'علبة هدية', orn_reindeer: 'رنة',
+};
+const SHAPE_IMG = {
+  orn_candy_cane: 'cane', orn_bauble: 'bauble', orn_star: 'star', orn_snowman: 'snowman',
+  orn_bell: 'bell', orn_heart: 'heart', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
+};
+
+function arDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let h = d.getHours();
+  const m = d.getMinutes();
+  const tail = h < 12 ? 'صباحاً' : 'مساءً';
+  h = h % 12 || 12;
+  return d.getDate() + ' ' + months[d.getMonth()] + ' · ' + h + ':' + String(m).padStart(2, '0') + ' ' + tail;
+}
+
 function openSheet(deco) {
   const g = deco.greeting || {};
   document.getElementById('sheet-name').textContent = g.sender_name || '';
   document.getElementById('sheet-msg').textContent = g.message || '';
+  const shape = SHAPE_AR[deco.catalog_key] || '';
+  const when = arDate(g.created_at);
+  document.getElementById('sheet-meta').textContent = [shape, when].filter(Boolean).join(' · ');
+  document.getElementById('sheet-img').src = './orn/' + (SHAPE_IMG[deco.catalog_key] || 'cane') + '.png';
   const reply = document.getElementById('sheet-reply');
   if (g.owner_reply) {
     reply.textContent = g.owner_reply;
@@ -475,6 +500,17 @@ function animate() {
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
+
+document.getElementById('share').addEventListener('click', async () => {
+  const btn = document.getElementById('share');
+  try {
+    await navigator.clipboard.writeText(location.href);
+    btn.textContent = '\u2713';
+  } catch (e) {
+    btn.textContent = '\u22ef';
+  }
+  setTimeout(() => { btn.textContent = '\u21ea'; }, 1600);
+});
 
 window.__app = { loadTree, addOrnament, CATALOG, isReady: () => !!treeRow };
 loadTree().catch((e) => {
