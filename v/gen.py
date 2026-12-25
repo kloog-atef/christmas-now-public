@@ -22,9 +22,9 @@ def stars():
     import random
     random.seed(7)
     out = []
-    for _ in range(46):
+    for _ in range(58):
         x = round(random.uniform(2, 98), 2); y = round(random.uniform(1, 62), 2)
-        r = round(random.uniform(0.7, 1.9), 2); o = round(random.uniform(0.25, 0.85), 2)
+        r = round(random.uniform(0.5, 1.5), 2); o = round(random.uniform(0.18, 0.7), 2)
         out.append(f'<div style="position:absolute;left:{x}%;top:{y}%;width:{r*2}px;height:{r*2}px;border-radius:50%;background:#EAF4FF;opacity:{o}"></div>')
     return ''.join(out)
 
@@ -32,74 +32,135 @@ def snow():
     import random
     random.seed(11)
     out = []
-    for _ in range(44):
+    for _ in range(34):
         x = round(random.uniform(0, 99), 2); y = round(random.uniform(0, 99), 2)
-        r = round(random.uniform(1.2, 3.6), 2); o = round(random.uniform(0.18, 0.62), 2)
+        r = round(random.uniform(0.9, 2.1), 2); o = round(random.uniform(0.14, 0.42), 2)
         out.append(f'<div style="position:absolute;left:{x}%;top:{y}%;width:{r*2}px;height:{r*2}px;border-radius:50%;background:#FFFFFF;opacity:{o};filter:blur(0.3px)"></div>')
     return ''.join(out)
 
-def tree(v, w=250, h=300):
+def tree(v, w=260, h=310):
     c = VARIANTS[v]
     return f'''
-<svg width="{w}" height="{h}" viewBox="0 0 250 300" fill="none">
+<svg width="{w}" height="{h}" viewBox="0 0 260 310" fill="none">
   <defs>
-    <linearGradient id="tg" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="{c['tree3']}"/><stop offset="0.55" stop-color="{c['tree1']}"/><stop offset="1" stop-color="{c['tree2']}"/>
+    <linearGradient id="tierA" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="{c['tree3']}"/><stop offset="0.42" stop-color="{c['tree1']}"/><stop offset="1" stop-color="#062018"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+    <linearGradient id="tierB" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="{c['tree3']}"/><stop offset="0.4" stop-color="{c['tree1']}"/><stop offset="1" stop-color="#04180F"/>
+    </linearGradient>
+    <linearGradient id="tierC" x1="0.05" y1="0" x2="0.95" y2="1">
+      <stop offset="0" stop-color="{c['tree3']}"/><stop offset="0.38" stop-color="{c['tree1']}"/><stop offset="1" stop-color="#03120B"/>
+    </linearGradient>
+    <radialGradient id="b1" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#F08A6A"/><stop offset="0.45" stop-color="{c['bauble1']}"/><stop offset="1" stop-color="#5C1B12"/>
+    </radialGradient>
+    <radialGradient id="b2" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#FFE6AE"/><stop offset="0.5" stop-color="{c['bauble2']}"/><stop offset="1" stop-color="#7A5A18"/>
+    </radialGradient>
+    <radialGradient id="b3" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="{c['bauble3']}"/><stop offset="1" stop-color="#8E9A94"/>
+    </radialGradient>
+    <radialGradient id="starglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="rgba(255,226,160,.85)"/><stop offset="0.5" stop-color="rgba(255,214,130,.28)"/><stop offset="1" stop-color="transparent"/>
+    </radialGradient>
+    <radialGradient id="treeglow" cx="0.5" cy="0.45" r="0.55">
       <stop offset="0" stop-color="{c['glow']}"/><stop offset="1" stop-color="transparent"/>
     </radialGradient>
   </defs>
-  <ellipse cx="125" cy="120" rx="118" ry="120" fill="url(#glow)"/>
-  <!-- trunk -->
-  <ellipse cx="125" cy="290" rx="96" ry="12" fill="rgba(0,0,0,.38)"/>
-  <rect x="116" y="250" width="18" height="34" rx="4" fill="#5A3A22"/>
-  <path d="M125 28 L168 118 Q125 100 82 118 Z" fill="rgba(0,0,0,.22)" transform="translate(0,7)"/>
-  <path d="M125 70 L188 178 Q125 156 62 178 Z" fill="rgba(0,0,0,.22)" transform="translate(0,8)"/>
-  <path d="M125 118 L210 246 Q125 218 40 246 Z" fill="rgba(0,0,0,.22)" transform="translate(0,9)"/>
-  <!-- branch tiers: three layered fir skirts with needle fringes -->
-  <g>
-    <path d="M125 28 L168 118 Q125 100 82 118 Z" fill="url(#tg)"/>
-    <path d="M125 70 L188 178 Q125 156 62 178 Z" fill="url(#tg)"/>
-    <path d="M125 118 L210 246 Q125 218 40 246 Z" fill="url(#tg)"/>
-  </g>
+
+  <ellipse cx="130" cy="140" rx="122" ry="130" fill="url(#treeglow)"/>
+  <ellipse cx="130" cy="296" rx="92" ry="11" fill="rgba(0,0,0,.45)"/>
+  <ellipse cx="130" cy="294" rx="52" ry="6" fill="rgba(0,0,0,.35)"/>
+
+  <rect x="122" y="252" width="16" height="40" rx="4" fill="#4A2E1A"/>
+  <rect x="122" y="252" width="6" height="40" rx="3" fill="#6B462A"/>
+
+  <!-- tier 1 (top) -->
+  <path d="M130 40 L172 124 Q130 106 88 124 Z" fill="url(#tierA)"/>
+  <path d="M130 40 L152 92 Q130 84 108 92 Z" fill="rgba(255,255,255,.10)"/>
+  <path d="M88 124 Q130 106 172 124 Q130 132 88 124 Z" fill="rgba(0,0,0,.30)"/>
+
+  <!-- tier 2 -->
+  <path d="M130 86 L192 186 Q130 164 68 186 Z" fill="url(#tierB)"/>
+  <path d="M130 86 L158 148 Q130 138 102 148 Z" fill="rgba(255,255,255,.09)"/>
+  <path d="M68 186 Q130 164 192 186 Q130 196 68 186 Z" fill="rgba(0,0,0,.32)"/>
+
+  <!-- tier 3 -->
+  <path d="M130 138 L214 252 Q130 224 46 252 Z" fill="url(#tierC)"/>
+  <path d="M130 138 L164 208 Q130 196 96 208 Z" fill="rgba(255,255,255,.08)"/>
+  <path d="M46 252 Q130 224 214 252 Q130 264 46 252 Z" fill="rgba(0,0,0,.34)"/>
+
   <!-- needle fringes -->
-  <g stroke="{c['needle']}" stroke-width="1.6" stroke-linecap="round" opacity="0.85">
-    <path d="M84 116 l-6 8 M96 112 l-5 9 M110 108 l-4 9 M124 106 l-3 9 M138 108 l3 9 M152 112 l5 9 M164 116 l6 8"/>
-    <path d="M64 176 l-7 9 M80 170 l-6 10 M98 164 l-5 10 M116 160 l-4 10 M134 160 l4 10 M152 164 l5 10 M170 170 l6 10 M184 176 l7 9"/>
-    <path d="M42 244 l-8 10 M62 236 l-7 11 M84 228 l-6 11 M106 222 l-5 11 M128 218 l5 11 M150 222 l6 11 M172 228 l7 11 M192 236 l8 10"/>
+  <g stroke="{c['needle']}" stroke-width="1.5" stroke-linecap="round" opacity="0.7">
+    <path d="M90 122 l-6 8 M104 118 l-5 9 M118 114 l-4 9 M132 113 l3 9 M146 116 l5 9 M160 121 l6 8"/>
+    <path d="M70 184 l-7 9 M86 178 l-6 10 M104 172 l-5 10 M122 168 l-4 10 M140 169 l4 10 M158 173 l5 10 M176 179 l6 10 M190 185 l7 9"/>
+    <path d="M48 250 l-8 10 M68 242 l-7 11 M90 234 l-6 11 M112 228 l-5 11 M134 225 l5 11 M156 229 l6 11 M178 235 l7 11 M198 243 l8 10"/>
   </g>
+
   <!-- garland -->
-  <path d="M88 120 Q125 148 162 120" stroke="{c['garland']}" stroke-width="2.4" fill="none" opacity="0.95"/>
-  <path d="M66 180 Q125 216 184 180" stroke="{c['garland']}" stroke-width="2.6" fill="none" opacity="0.95"/>
-  <path d="M46 244 Q125 288 204 244" stroke="{c['garland']}" stroke-width="2.8" fill="none" opacity="0.95"/>
-  <!-- warm lights on garland -->
+  <path d="M92 126 Q130 152 168 126" stroke="{c['garland']}" stroke-width="2.2" fill="none"/>
+  <path d="M72 188 Q130 222 188 188" stroke="{c['garland']}" stroke-width="2.4" fill="none"/>
+  <path d="M52 252 Q130 294 208 252" stroke="{c['garland']}" stroke-width="2.6" fill="none"/>
+
+  <!-- bulbs with glow -->
   <g>
-    <circle cx="88" cy="120" r="3.4" fill="#FFE9B0"/><circle cx="125" cy="134" r="3.4" fill="#FFE9B0"/><circle cx="162" cy="120" r="3.4" fill="#FFE9B0"/>
-    <circle cx="66" cy="180" r="3.6" fill="#FFE9B0"/><circle cx="95" cy="199" r="3.6" fill="#FFE9B0"/><circle cx="155" cy="199" r="3.6" fill="#FFE9B0"/><circle cx="184" cy="180" r="3.6" fill="#FFE9B0"/>
-    <circle cx="46" cy="244" r="3.8" fill="#FFE9B0"/><circle cx="85" cy="268" r="3.8" fill="#FFE9B0"/><circle cx="125" cy="278" r="3.8" fill="#FFE9B0"/><circle cx="165" cy="268" r="3.8" fill="#FFE9B0"/><circle cx="204" cy="244" r="3.8" fill="#FFE9B0"/>
+    <circle cx="92" cy="126" r="6" fill="rgba(255,233,176,.25)"/><circle cx="92" cy="126" r="2.8" fill="#FFF3CC"/>
+    <circle cx="130" cy="139" r="6" fill="rgba(255,233,176,.25)"/><circle cx="130" cy="139" r="2.8" fill="#FFF3CC"/>
+    <circle cx="168" cy="126" r="6" fill="rgba(255,233,176,.25)"/><circle cx="168" cy="126" r="2.8" fill="#FFF3CC"/>
+    <circle cx="72" cy="188" r="6.4" fill="rgba(255,233,176,.25)"/><circle cx="72" cy="188" r="3" fill="#FFF3CC"/>
+    <circle cx="101" cy="205" r="6.4" fill="rgba(255,233,176,.25)"/><circle cx="101" cy="205" r="3" fill="#FFF3CC"/>
+    <circle cx="159" cy="205" r="6.4" fill="rgba(255,233,176,.25)"/><circle cx="159" cy="205" r="3" fill="#FFF3CC"/>
+    <circle cx="188" cy="188" r="6.4" fill="rgba(255,233,176,.25)"/><circle cx="188" cy="188" r="3" fill="#FFF3CC"/>
+    <circle cx="52" cy="252" r="6.8" fill="rgba(255,233,176,.25)"/><circle cx="52" cy="252" r="3.2" fill="#FFF3CC"/>
+    <circle cx="91" cy="275" r="6.8" fill="rgba(255,233,176,.25)"/><circle cx="91" cy="275" r="3.2" fill="#FFF3CC"/>
+    <circle cx="130" cy="285" r="6.8" fill="rgba(255,233,176,.25)"/><circle cx="130" cy="285" r="3.2" fill="#FFF3CC"/>
+    <circle cx="169" cy="275" r="6.8" fill="rgba(255,233,176,.25)"/><circle cx="169" cy="275" r="3.2" fill="#FFF3CC"/>
+    <circle cx="208" cy="252" r="6.8" fill="rgba(255,233,176,.25)"/><circle cx="208" cy="252" r="3.2" fill="#FFF3CC"/>
   </g>
-  <!-- baubles of different sizes -->
+
+  <!-- baubles: shadow, body, specular -->
   <g>
-    <circle cx="105" cy="128" r="7" fill="{c['bauble1']}"/><circle cx="103" cy="126" r="2" fill="rgba(255,255,255,.55)"/>
-    <circle cx="146" cy="140" r="9" fill="{c['bauble2']}"/><circle cx="143" cy="137" r="2.4" fill="rgba(255,255,255,.5)"/>
-    <circle cx="78" cy="192" r="6" fill="{c['bauble3']}"/>
-    <circle cx="118" cy="206" r="8" fill="{c['bauble1']}"/><circle cx="115" cy="203" r="2.2" fill="rgba(255,255,255,.5)"/>
-    <circle cx="172" cy="196" r="7" fill="{c['bauble2']}"/>
-    <circle cx="96" cy="252" r="9" fill="{c['bauble2']}"/><circle cx="93" cy="249" r="2.4" fill="rgba(255,255,255,.5)"/>
-    <circle cx="152" cy="258" r="6.5" fill="{c['bauble3']}"/>
-    <circle cx="124" cy="240" r="5.5" fill="{c['bauble1']}"/>
+    <ellipse cx="106" cy="145" rx="8" ry="2.4" fill="rgba(0,0,0,.35)"/>
+    <circle cx="106" cy="139" r="8.4" fill="url(#b1)"/><circle cx="103" cy="136" r="2.4" fill="rgba(255,255,255,.65)"/>
+
+    <ellipse cx="152" cy="158" rx="9.4" ry="2.6" fill="rgba(0,0,0,.35)"/>
+    <circle cx="152" cy="151" r="9.6" fill="url(#b2)"/><circle cx="148.5" cy="147" r="2.8" fill="rgba(255,255,255,.6)"/>
+
+    <ellipse cx="82" cy="207" rx="6.4" ry="2" fill="rgba(0,0,0,.35)"/>
+    <circle cx="82" cy="202" r="6.6" fill="url(#b3)"/><circle cx="80" cy="200" r="1.8" fill="rgba(255,255,255,.8)"/>
+
+    <ellipse cx="120" cy="222" rx="8" ry="2.4" fill="rgba(0,0,0,.35)"/>
+    <circle cx="120" cy="216" r="8.4" fill="url(#b1)"/><circle cx="117" cy="213" r="2.4" fill="rgba(255,255,255,.65)"/>
+
+    <ellipse cx="176" cy="212" rx="7.2" ry="2.2" fill="rgba(0,0,0,.35)"/>
+    <circle cx="176" cy="207" r="7.4" fill="url(#b2)"/><circle cx="173.5" cy="204.5" r="2" fill="rgba(255,255,255,.6)"/>
+
+    <ellipse cx="100" cy="266" rx="9" ry="2.6" fill="rgba(0,0,0,.35)"/>
+    <circle cx="100" cy="259" r="9.4" fill="url(#b2)"/><circle cx="96.5" cy="255" r="2.6" fill="rgba(255,255,255,.62)"/>
+
+    <ellipse cx="158" cy="272" rx="6.6" ry="2" fill="rgba(0,0,0,.35)"/>
+    <circle cx="158" cy="267" r="6.8" fill="url(#b3)"/><circle cx="156" cy="265" r="1.8" fill="rgba(255,255,255,.8)"/>
+
+    <ellipse cx="130" cy="250" rx="5.6" ry="1.8" fill="rgba(0,0,0,.35)"/>
+    <circle cx="130" cy="246" r="5.8" fill="url(#b1)"/><circle cx="128.5" cy="244.5" r="1.6" fill="rgba(255,255,255,.6)"/>
   </g>
+
   <!-- star -->
-  <path d="M125 6 l4.6 12.2 13 .9 -10 8.4 3.2 12.6 -10.8-6.6 -10.8 6.6 3.2-12.6 -10-8.4 13-.9 Z" fill="{c['star']}"/>
+  <circle cx="130" cy="22" r="26" fill="url(#starglow)"/>
+  <path d="M130 4 l5 13.4 14.3 1 -10.9 9.2 3.5 13.8 -11.9-7.2 -11.9 7.2 3.5-13.8 -10.9-9.2 14.3-1 Z" fill="{c['star']}"/>
+  <path d="M130 8 l3 8 8.6 .6 -6.5 5.5 2.1 8.3 -7.2-4.3 -7.2 4.3 2.1-8.3 -6.5-5.5 8.6-.6 Z" fill="rgba(255,255,255,.55)"/>
+
   <!-- gifts at base -->
   <g>
-    <rect x="86" y="278" width="30" height="20" rx="3" fill="{c['bauble1']}"/>
-    <rect x="99" y="278" width="4" height="20" fill="{c['star']}" opacity="0.9"/>
-    <rect x="99" y="284" width="4" height="4" fill="{c['star']}"/>
-    <rect x="130" y="282" width="26" height="16" rx="3" fill="{c['bauble2']}"/>
-    <rect x="141" y="282" width="3.5" height="16" fill="rgba(255,255,255,.7)"/>
-    <rect x="158" y="286" width="18" height="12" rx="3" fill="{c['bauble3']}"/>
+    <rect x="88" y="284" width="30" height="20" rx="3" fill="#8E3B2A"/>
+    <rect x="88" y="284" width="30" height="6" rx="3" fill="#A64A35"/>
+    <rect x="101" y="284" width="4" height="20" fill="{c['star']}"/>
+    <rect x="130" y="288" width="26" height="16" rx="3" fill="#B98730"/>
+    <rect x="130" y="288" width="26" height="5" rx="2" fill="#D0A03F"/>
+    <rect x="141" y="288" width="3.5" height="16" fill="rgba(255,255,255,.75)"/>
+    <rect x="158" y="292" width="18" height="12" rx="3" fill="#D9C7A6"/>
+    <rect x="165" y="292" width="3" height="12" fill="#A64A35"/>
   </g>
 </svg>'''
 
