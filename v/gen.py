@@ -11,7 +11,7 @@ VARIANTS = {
    tree1='#14543C', tree2='#0E4230', tree3='#1C6B4C', needle='#2A7D59', garland='#C0392B', bauble1='#C0392B',
    bauble2='#D8A93A', bauble3='#F4F9FC', star='#D8A93A', glow='rgba(255,255,255,.85)', paper='#FFFFFF',
    paperInk='#1B2B33', tape='rgba(192,57,43,.18)', accent='#C0392B', accentInk='#FFFFFF'),
- 'c': dict(name='C · Cozy warm', bg='linear-gradient(180deg,#2A1B12 0%,#3A2418 45%,#241610 100%)',
+ 'c': dict(name='C · Cozy warm', bg='radial-gradient(120% 90% at 70% 10%, #6B3E22 0%, #3E2415 45%, #24140C 100%)',
    ink='#FBEDDC', inkSoft='rgba(251,237,220,.66)', card='rgba(255,240,220,.07)', cardBorder='rgba(255,225,190,.16)',
    tree1='#1B4A34', tree2='#12382A', tree3='#246044', needle='#2E7250', garland='#E8B25A', bauble1='#B4462F',
    bauble2='#E8B25A', bauble3='#F3E3C8', star='#F2C572', glow='rgba(232,178,90,.35)', paper='#F3E3C8',
@@ -107,9 +107,9 @@ def page(v, kind):
       <span style="padding:7px 12px;border-radius:11px;background:{c['card']};border:1px solid {c['cardBorder']};color:{c['ink']};font-size:11.5px;font-weight:600">Gifts</span>
     </div>
   </div>
-  <div style="padding:0 20px;margin-top:14px;position:relative">
-    {paper_card(v, 'Sara', 'Merry Christmas! Your tree is the prettiest on the street.', -2, 0)}
-    {paper_card(v, 'يوسف', 'عيد سعيد عليك وعلى العيلة، شجرة تحفة.', 1.6, -6)}
+  <div style="padding:0 20px;margin-top:6px;position:relative">
+    {paper_card(v, 'Sara', 'Merry Christmas! Your tree is the prettiest on the street.', -1.6, 12)}
+    {paper_card(v, 'يوسف', 'عيد سعيد عليك وعلى العيلة، شجرة تحفة.', 1.4, 10)}
   </div>
   <div style="margin:12px 20px 0;background:{c['card']};border:1px solid {c['cardBorder']};border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px">
     <div style="flex:1;font-size:12px;color:{c['inkSoft']}">Write a greeting on this tree…</div>
@@ -124,7 +124,7 @@ def page(v, kind):
     <div style="font-size:12.5px;color:{c['inkSoft']};margin-top:6px;line-height:1.5">“Wishing you a quiet, warm Christmas with the people you love.”</div>
   </div>
   <div style="display:flex;justify-content:center;margin-top:-4px">{tree(v, 220, 250)}</div>
-  <div style="padding:0 20px;margin-top:-8px">{paper_card(v, 'Guest', 'Leave your greeting on the paper below.', -1.4, 0)}</div>
+  <div style="padding:0 20px;margin-top:-8px">{paper_card(v, 'Guest', 'Leave your greeting on the paper below.', -1.4, 10)}</div>
   <div style="margin:12px 20px 0;background:{c['paper']};color:{c['paperInk']};border-radius:14px;padding:14px 16px;position:relative">
     <div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:60px;height:16px;background:{c['tape']};border-radius:3px"></div>
     <div style="font-size:12.5px;font-weight:700">Leave a greeting</div>
