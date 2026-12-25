@@ -11,12 +11,32 @@ VARIANTS = {
    tree1='#14543C', tree2='#0E4230', tree3='#1C6B4C', needle='#2A7D59', garland='#C0392B', bauble1='#C0392B',
    bauble2='#D8A93A', bauble3='#F4F9FC', star='#D8A93A', glow='rgba(255,255,255,.85)', paper='#FFFFFF',
    paperInk='#1B2B33', tape='rgba(192,57,43,.18)', accent='#C0392B', accentInk='#FFFFFF'),
- 'c': dict(name='C · Cozy warm', bg='radial-gradient(120% 90% at 70% 10%, #6B3E22 0%, #3E2415 45%, #24140C 100%)',
+ 'c': dict(name='C · Night sky', bg='linear-gradient(180deg,#061627 0%,#0A2036 45%,#123A55 78%,#1C4A63 100%)',
    ink='#FBEDDC', inkSoft='rgba(251,237,220,.66)', card='rgba(255,240,220,.07)', cardBorder='rgba(255,225,190,.16)',
    tree1='#1B4A34', tree2='#12382A', tree3='#246044', needle='#2E7250', garland='#E8B25A', bauble1='#B4462F',
    bauble2='#E8B25A', bauble3='#F3E3C8', star='#F2C572', glow='rgba(232,178,90,.35)', paper='#F3E3C8',
    paperInk='#3B2A1C', tape='rgba(232,178,90,.7)', accent='#E8B25A', accentInk='#2A1B10'),
 }
+
+def stars():
+    import random
+    random.seed(7)
+    out = []
+    for _ in range(46):
+        x = round(random.uniform(2, 98), 2); y = round(random.uniform(1, 62), 2)
+        r = round(random.uniform(0.7, 1.9), 2); o = round(random.uniform(0.25, 0.85), 2)
+        out.append(f'<div style="position:absolute;left:{x}%;top:{y}%;width:{r*2}px;height:{r*2}px;border-radius:50%;background:#EAF4FF;opacity:{o}"></div>')
+    return ''.join(out)
+
+def snow():
+    import random
+    random.seed(11)
+    out = []
+    for _ in range(44):
+        x = round(random.uniform(0, 99), 2); y = round(random.uniform(0, 99), 2)
+        r = round(random.uniform(1.2, 3.6), 2); o = round(random.uniform(0.18, 0.62), 2)
+        out.append(f'<div style="position:absolute;left:{x}%;top:{y}%;width:{r*2}px;height:{r*2}px;border-radius:50%;background:#FFFFFF;opacity:{o};filter:blur(0.3px)"></div>')
+    return ''.join(out)
 
 def tree(v, w=250, h=300):
     c = VARIANTS[v]
@@ -32,7 +52,11 @@ def tree(v, w=250, h=300):
   </defs>
   <ellipse cx="125" cy="120" rx="118" ry="120" fill="url(#glow)"/>
   <!-- trunk -->
+  <ellipse cx="125" cy="290" rx="96" ry="12" fill="rgba(0,0,0,.38)"/>
   <rect x="116" y="250" width="18" height="34" rx="4" fill="#5A3A22"/>
+  <path d="M125 28 L168 118 Q125 100 82 118 Z" fill="rgba(0,0,0,.22)" transform="translate(0,7)"/>
+  <path d="M125 70 L188 178 Q125 156 62 178 Z" fill="rgba(0,0,0,.22)" transform="translate(0,8)"/>
+  <path d="M125 118 L210 246 Q125 218 40 246 Z" fill="rgba(0,0,0,.22)" transform="translate(0,9)"/>
   <!-- branch tiers: three layered fir skirts with needle fringes -->
   <g>
     <path d="M125 28 L168 118 Q125 100 82 118 Z" fill="url(#tg)"/>
@@ -100,20 +124,23 @@ def page(v, kind):
   </div>
   <div style="display:flex;justify-content:center;margin-top:2px">{tree(v)}</div>
   <div style="padding:0 20px;margin-top:-6px">
-    <div style="display:flex;gap:8px;justify-content:center">
-      <span style="padding:7px 12px;border-radius:11px;background:{c['accent']};color:{c['accentInk']};font-size:11.5px;font-weight:700">Star</span>
-      <span style="padding:7px 12px;border-radius:11px;background:{c['card']};border:1px solid {c['cardBorder']};color:{c['ink']};font-size:11.5px;font-weight:600">Lights</span>
-      <span style="padding:7px 12px;border-radius:11px;background:{c['card']};border:1px solid {c['cardBorder']};color:{c['ink']};font-size:11.5px;font-weight:600">12 baubles</span>
-      <span style="padding:7px 12px;border-radius:11px;background:{c['card']};border:1px solid {c['cardBorder']};color:{c['ink']};font-size:11.5px;font-weight:600">Gifts</span>
+    <div style="display:flex;gap:8px;justify-content:center;align-items:center">
+      <span style="padding:9px 16px;border-radius:12px;background:{c['accent']};color:{c['accentInk']};font-size:12px;font-weight:700">Share link</span>
+      <span style="padding:9px 16px;border-radius:12px;background:{c['card']};border:1px solid {c['cardBorder']};color:{c['ink']};font-size:12px;font-weight:600">Copy link</span>
+      <span style="font-size:11px;color:{c['inkSoft']};font-weight:600">6 ornaments hung by friends</span>
     </div>
   </div>
   <div style="padding:0 20px;margin-top:6px;position:relative">
     {paper_card(v, 'Sara', 'Merry Christmas! Your tree is the prettiest on the street.', -1.6, 12)}
     {paper_card(v, 'يوسف', 'عيد سعيد عليك وعلى العيلة، شجرة تحفة.', 1.4, 10)}
   </div>
-  <div style="margin:12px 20px 0;background:{c['card']};border:1px solid {c['cardBorder']};border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px">
-    <div style="flex:1;font-size:12px;color:{c['inkSoft']}">Write a greeting on this tree…</div>
-    <div style="padding:8px 14px;border-radius:11px;background:{c['accent']};color:{c['accentInk']};font-size:12px;font-weight:700">Send</div>
+  <div style="margin:12px 20px 0;background:{c['card']};border:1px solid {c['cardBorder']};border-radius:16px;padding:14px 16px">
+    <div style="font-size:12.5px;font-weight:700;color:{c['ink']}">Invite friends</div>
+    <div style="font-size:11.5px;color:{c['inkSoft']};margin-top:4px;line-height:1.45">Only friends can hang an ornament. Send them your link and watch the tree fill up.</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <div style="flex:1;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid {c['cardBorder']};font-size:11px;color:{c['inkSoft']};overflow:hidden;white-space:nowrap">decomytree.link/t/57FL965N</div>
+      <div style="padding:10px 14px;border-radius:11px;background:{c['accent']};color:{c['accentInk']};font-size:12px;font-weight:700">Copy</div>
+    </div>
   </div>
   <div style="margin:8px 20px 0;font-size:10.5px;color:{c['inkSoft']}">6 greetings · public link active</div>'''
     else:
@@ -137,8 +164,12 @@ def page(v, kind):
   </div>'''
     return f'''<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../mockups.css">
 <style>body{{background:{c['bg']};}}</style></head><body>
-<div class="screen" style="background:{c['bg']}">
-  <div class="status" style="color:{c['inkSoft']}"><span>9:41</span><span>5G &nbsp; 100%</span></div>
+<div class="screen" style="background:{c['bg']};position:relative">
+  <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">
+    {stars()}
+    {snow()}
+  </div>
+  <div class="status" style="color:{c['inkSoft']};position:relative"><span>9:41</span><span>5G &nbsp; 100%</span></div>
   {body}
 </div></body></html>'''
 
