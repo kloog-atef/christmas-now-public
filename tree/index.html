@@ -12,6 +12,7 @@
     color: #f3f6ff;
   }
   canvas { display: block; position: fixed; top: 0; left: 0; right: auto; bottom: auto; width: 100vw; height: 100vh; direction: ltr; }
+  body.embed #top { display: none; }
   #top {
     position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0;
     padding: 16px 18px 0; text-align: center; pointer-events: none;
@@ -115,6 +116,7 @@
 
 <script type="module" src="./main.js"></script>
 <script>
+  if (location.search.indexOf('embed=1') !== -1) document.body.classList.add('embed');
   const chips = document.getElementById('chips');
   let picked = 'orn_candy_cane';
   const CATALOG = [
