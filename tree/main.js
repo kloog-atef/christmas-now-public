@@ -377,7 +377,7 @@ async function loadDecorations() {
     SUPABASE_URL +
       '/rest/v1/tree_decorations?tree_id=eq.' +
       treeRow.id +
-      '&select=slot,catalog_key,pos_x,pos_y,pos_z,tree_greetings(sender_name,message,owner_reply,created_at)&order=slot',
+      '&select=id,slot,catalog_key,pos_x,pos_y,pos_z,tree_greetings(id,sender_name,message,owner_reply,created_at)&order=slot',
     { headers: HEADERS }
   );
   const rows = await res.json();
@@ -432,6 +432,21 @@ function openSheet(deco) {
     reply.style.display = 'block';
   } else {
     reply.style.display = 'none';
+  }
+  const replyBtn = document.getElementById('sheet-reply-btn');
+  if (replyBtn) {
+    const embedded = window.parent && window.parent !== window;
+    replyBtn.style.display = embedded ? '' : 'none';
+    replyBtn.onclick = () => {
+      const g = deco.greeting || {};
+      notifyParent({
+        type: 'cn2:reply',
+        decorationId: deco.id || null,
+        slot: deco.slot || null,
+        sender: g.sender_name || '',
+        message: g.message || '',
+      });
+    };
   }
   document.getElementById('sheet').classList.add('open');
 }
