@@ -17,12 +17,12 @@ function frameCamera() {
 frameCamera();
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setSize(W, H, false); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W, H, true);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
-window.addEventListener('resize', () => { W = window.innerWidth; H = window.innerHeight; camera.aspect = W / H; frameCamera(); camera.updateProjectionMatrix(); renderer.setSize(W, H, false); });
+window.addEventListener('resize', () => { W = window.innerWidth; H = window.innerHeight; camera.aspect = W / H; frameCamera(); camera.updateProjectionMatrix(); renderer.setSize(W, H, true); });
 
 let seed = 20261225;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
@@ -365,7 +365,7 @@ async function loadDecorations() {
     const g = Array.isArray(row.tree_greetings) ? row.tree_greetings[0] : row.tree_greetings;
     hangOrnament({ ...row, greeting: g });
   }
-  document.getElementById('count').textContent = rows.length ? rows.length + ' تزيينة' : 'لسه مفيش تزيينات';
+  document.getElementById('count').textContent = rows.length ? arNum(rows.length) + ' تزيينة' : 'لسه مفيش تزيينات';
 }
 
 // -------------------------------------------------------------------- tap
@@ -381,6 +381,8 @@ const SHAPE_IMG = {
   orn_bell: 'bell', orn_heart: 'heart', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
 };
 
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (v) => String(v).replace(/[0-9]/g, (d) => AR_DIGITS[+d]);
 function arDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -390,7 +392,7 @@ function arDate(iso) {
   const m = d.getMinutes();
   const tail = h < 12 ? 'صباحاً' : 'مساءً';
   h = h % 12 || 12;
-  return d.getDate() + ' ' + months[d.getMonth()] + ' · ' + h + ':' + String(m).padStart(2, '0') + ' ' + tail;
+  return arNum(d.getDate() + ' ' + months[d.getMonth()] + ' · ' + h + ':' + String(m).padStart(2, '0') + ' ' + tail);
 }
 
 function openSheet(deco) {
