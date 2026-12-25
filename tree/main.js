@@ -318,6 +318,7 @@ function hangOrnament(deco) {
   );
   hit.position.copy(c);
   hit.userData.deco = deco;
+  hit.userData.isHitSphere = true;
   ornLayer.add(hit);
   pickable.push(hit);
 
@@ -385,6 +386,22 @@ function openSheet(deco) {
   document.getElementById('sheet').classList.add('open');
 }
 
+function nearestOrnament(px, py, rect) {
+  const v = new THREE.Vector3();
+  let best = null;
+  let bestD = 46; // px: a finger-sized target around a ~10px ornament
+  for (const o of pickable) {
+    if (!o.userData.deco || o.userData.isHitSphere) continue;
+    o.getWorldPosition(v);
+    v.project(camera);
+    const sx = (v.x * 0.5 + 0.5) * rect.width;
+    const sy = (-v.y * 0.5 + 0.5) * rect.height;
+    const d = Math.hypot(sx - px, sy - py);
+    if (d < bestD) { bestD = d; best = o; }
+  }
+  return best;
+}
+
 renderer.domElement.addEventListener('pointerdown', (event) => {
   pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
@@ -393,8 +410,11 @@ renderer.domElement.addEventListener('pointerdown', (event) => {
   if (hits.length) {
     let obj = hits[0].object;
     while (obj && !obj.userData.deco) obj = obj.parent;
-    if (obj && obj.userData.deco) openSheet(obj.userData.deco);
+    if (obj && obj.userData.deco) { openSheet(obj.userData.deco); return; }
   }
+  const rect = renderer.domElement.getBoundingClientRect();
+  const near = nearestOrnament(event.clientX - rect.left, event.clientY - rect.top, rect);
+  if (near) openSheet(near.userData.deco);
 });
 
 // --------------------------------------------------------------------- add
