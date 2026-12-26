@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#071b33" />
+<title>Christmas Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" />
+<style>
+  :root {
+    --sky: #071b33;
+    --sky-2: #0a2440;
+    --surface: rgba(11, 32, 45, .72);
+    --gold: #d9c08a;
+    --gold-soft: rgba(217, 192, 138, .42);
+    --text: #f3f6ff;
+    --muted: #9fb3cc;
+    --red: #b3122b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    color: var(--text);
+    background: var(--sky);
+    display: flex; flex-direction: column;
+    min-height: 100dvh;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  /* ---------- header ---------- */
+  header {
+    padding: calc(10px + env(safe-area-inset-top, 0)) 16px 4px;
+    text-align: center;
+    flex: 0 0 auto;
+  }
+  #title { font-size: 21px; font-weight: 700; margin: 0; line-height: 1.3; }
+  #count {
+    display: inline-block; margin-top: 6px; padding: 5px 14px;
+    font-size: 12.5px; font-weight: 600; color: var(--gold);
+    background: var(--surface); border: 1px solid var(--gold-soft); border-radius: 999px;
+  }
+  #share {
+    position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-start: 14px;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--gold-soft); color: var(--gold);
+    font-size: 16px; cursor: pointer; display: grid; place-items: center;
+  }
+  /* ---------- scene ---------- */
+  #stage { flex: 1 1 auto; display: grid; place-items: center; min-height: 0; padding: 4px 0; }
+  #scene {
+    position: relative;
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 430 / 671;
+    max-width: min(100vw, calc((100dvh - 210px) * 430 / 671));
+  }
+  #tree-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; display: block;
+    -webkit-user-select: none; user-select: none; pointer-events: none;
+  }
+  #orn-layer { position: absolute; inset: 0; }
+  /* The topper sits on the apex branch, in proportion with the ornaments. */
+  #topper-img {
+    position: absolute;
+    left: 50%;
+    top: 13.5%;
+    /* Same visual height for every topper: the files are trimmed to their own
+       artwork, so a wide sleigh and a tall angel both read at this size. */
+    height: 9%;
+    width: auto;
+    max-width: 26%;
+    transform: translate(-50%, 0);
+    object-fit: contain;
+    display: none;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.45));
+  }
+  #topper-img.on { display: block; }
+  /* The ornament art is trimmed to its own shape, so nothing is drawn behind
+     it: the sprite sits straight on the branches with its own soft shadow.
+     min-width keeps the tap target at 44px even for a thin cane or reindeer. */
+  .orn {
+    position: absolute; transform: translate(-50%, -50%);
+    height: 5.5%; width: auto; min-width: 44px; max-width: 16%;
+    object-fit: contain;
+    padding: 5px 0; box-sizing: content-box;
+    border: 0; background: none;
+    cursor: pointer;
+    /* The sprites carry their own painted shadow, so no CSS filter here: a
+       drop-shadow on every ornament forces an offscreen pass per image on
+       Android's WebView, which is what made the scene stutter while typing.
+       contain + a promoted layer keep a repaint of one ornament from touching
+       the tree behind it. */
+    contain: layout paint style;
+    will-change: transform;
+    transition: transform .15s ease;
+  }
+  .orn:active { transform: translate(-50%, -50%) scale(1.12); }
+  /* snow: a handful of cheap CSS flakes, disabled for reduced motion */
+  .flake {
+    position: absolute; top: -6%; width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(255,255,255,.75); opacity: .8;
+    animation: fall linear infinite;
+    will-change: transform;
+  }
+  @keyframes fall {
+    from { transform: translate3d(0, -10vh, 0); }
+    to { transform: translate3d(6px, 108vh, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
+  /* ---------- bottom ---------- */
+  #bottom {
+    flex: 0 0 auto; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0));
+  }
+  #bottom .credit {
+    margin-top: 8px; text-align: center; font-size: 11.5px; letter-spacing: .3px;
+    color: rgba(159,179,200,.62);
+  }
+  #add-btn {
+    width: 100%; height: 52px; border: 0; border-radius: 26px;
+    background: var(--red); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(179,18,43,.35);
+  }
+  /* ---------- sheet + form ---------- */
+  .panel {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 20;
+    background: linear-gradient(180deg, rgba(12,38,50,.97), rgba(8,26,36,.99));
+    border-top: 1px solid var(--gold-soft);
+    border-radius: 22px 22px 0 0;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0));
+    transform: translateY(105%); transition: transform .09s cubic-bezier(.2,.8,.2,1);
+    max-height: 82dvh; overflow-y: auto;
+  }
+  .panel.open { transform: translateY(0); }
+  .panel h3 { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
+  .orn-ring {
+    width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 40%, rgba(217,192,138,.18), rgba(8,26,36,.2));
+    border: 1px solid var(--gold-soft);
+  }
+  .orn-ring img { width: 62%; height: auto; }
+  .from { color: var(--muted); font-size: 13px; text-align: center; margin-top: 4px; }
+  .msg {
+    margin-top: 14px; padding: 14px 16px; border-radius: 16px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    font-size: 15.5px; line-height: 1.7;
+  }
+  .reply {
+    margin-top: 10px; padding: 12px 14px; border-radius: 16px;
+    background: rgba(28,74,52,.55); border: 1px solid rgba(96,170,120,.4);
+    font-size: 14px; line-height: 1.6;
+  }
+  .reply b { display: block; font-size: 12px; color: #9fd6b3; margin-bottom: 4px; font-weight: 600; }
+  .cta {
+    width: 100%; margin-top: 14px; height: 50px; border: 0; border-radius: 25px;
+    background: var(--red); color: #fff; font-family: inherit; font-size: 16.5px; font-weight: 700;
+  }
+  a.cta {
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; box-sizing: border-box;
+  }
+  .close {
+    position: absolute; top: 10px; inset-inline-start: 12px;
+    background: none; border: 0; color: var(--muted); font-size: 18px; padding: 6px; cursor: pointer;
+  }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .chip {
+    padding: 8px 4px; border-radius: 14px; text-align: center; font-size: 12px; font-family: inherit;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); color: var(--muted);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .chip img { width: 26px; height: 26px; }
+  .chip.sel { background: rgba(179,18,43,.85); border-color: var(--gold-soft); color: #fff; }
+  input, textarea {
+    width: 100%; margin-top: 10px; padding: 13px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    color: var(--text); font-family: inherit; font-size: 15.5px;
+  }
+  textarea { min-height: 84px; resize: none; }
+  .namerow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .namerow input { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+  .anon {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 11px 13px; border-radius: 14px; font-size: 13.5px; color: var(--muted);
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    -webkit-user-select: none; user-select: none;
+  }
+  .anon input { width: 17px; height: 17px; margin: 0; accent-color: var(--red); }
+  .anon.on { color: #fff; border-color: var(--gold-soft); background: rgba(179,18,43,.55); }
+  input:disabled { opacity: .45; }
+  .publish {
+    display: none; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+    font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,.06); color: var(--muted);
+    border: 1px solid rgba(255,255,255,.14);
+  }
+  .publish.public { background: rgba(28,74,52,.55); color: #9fd6b3; border-color: rgba(96,170,120,.45); }
+  .err { color: #ff9a9a; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  /* ---------- content update card ---------- */
+  .packlist { list-style: none; margin: 12px 0 0; padding: 0; }
+  .packlist li {
+    position: relative; padding: 9px 26px 9px 12px; margin-bottom: 8px; border-radius: 12px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    font-size: 14.5px; line-height: 1.6;
+  }
+  .packlist li::before { content: '\2713'; position: absolute; right: 10px; top: 9px; color: var(--gold-soft); }
+  .later {
+    width: 100%; margin-top: 8px; height: 44px; border: 0; background: none;
+    color: var(--muted); font-family: inherit; font-size: 14px;
+  }
+  #pack-btn {
+    position: absolute; top: 14px; inset-inline-start: 12px; z-index: 15;
+    display: none; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+    background: var(--red); color: #fff; border: 1px solid var(--gold-soft);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+  }
+  #pack-btn.on { display: inline-flex; }
+</style>
+</head>
+<body>
+<header>
+  <div id="title">…</div>
+  <div id="count"></div>
+</header>
+<button id="share" aria-label="شارك">⇪</button>
+<button id="pack-btn" aria-label="تحديث">🎁 تحديث جديد</button>
+
+<div id="stage">
+  <div id="scene">
+    <!-- Bare-apex render: the topper is drawn on top by main.js. The old tree
+         image stays in the repo and loads if this one is ever missing. -->
+    <img id="tree-img" src="./img/tree-bare.webp"
+         srcset="./img/tree-bare-1x.webp 236w, ./img/tree-bare.webp 430w"
+         sizes="(max-width: 430px) 100vw, 430px"
+         alt="" decoding="async" fetchpriority="high"
+         onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./img/tree.webp';" />
+    <div id="orn-layer"></div>
+    <img id="topper-img" alt="" decoding="async" />
+  </div>
+</div>
+
+<div id="bottom">
+  <button id="add-btn">أضف زينة</button>
+  <div class="credit">Developed by Kloog Atef</div>
+</div>
+
+<div class="panel" id="sheet">
+  <button class="close" data-close="sheet">✕</button>
+  <div class="orn-ring"><img id="sheet-img" src="./orn/cane.webp" alt="" /></div>
+  <h3 id="sheet-name"></h3>
+  <div class="from" id="sheet-meta"></div>
+  <div class="msg" id="sheet-msg"></div>
+  <div class="reply" id="sheet-reply"></div>
+  <button class="publish" id="sheet-publish"></button>
+  <button class="cta" id="sheet-reply-btn">اكتب رد</button>
+</div>
+
+<div class="panel" id="form">
+  <button class="close" data-close="form">✕</button>
+  <h3>علّق زينة</h3>
+  <div class="from">اسمك والرسالة هيظهروا جوه الزينة</div>
+  <div class="chips" id="chips"></div>
+  <div class="namerow">
+    <input id="name" placeholder="اسمك" maxlength="60" />
+    <label class="anon" id="anon-wrap">
+      <input type="checkbox" id="anon" />
+      <span>إرسال مجهول</span>
+    </label>
+  </div>
+  <textarea id="message" placeholder="رسالتك" maxlength="500"></textarea>
+  <div class="err" id="err"></div>
+  <button id="send" class="cta">علّقها على الشجرة</button>
+</div>
+
+<div class="panel" id="pack">
+  <button class="close" data-close="pack">✕</button>
+  <h3>تحديث جديد</h3>
+  <div class="from" id="pack-sub">فيه إضافات جديدة جاهزة لشجرتك</div>
+  <ul class="packlist" id="pack-list"></ul>
+  <button id="pack-go" class="cta">تحديث</button>
+  <button id="pack-later" class="later">مش دلوقتي</button>
+</div>
+
+<div class="panel" id="getapp">
+  <button class="close" data-close="getapp">✕</button>
+  <h3>عايز شجرة ليك انت كمان؟</h3>
+  <div class="from">نزّل التطبيق، اعمل شجرتك، وابعت اللينك لصحابك يزينوها.</div>
+  <a class="cta" id="getapp-link" href="../downloads/ChristmasNOW_v2_arm64.apk">نزّل التطبيق</a>
+  <button id="getapp-later" class="later">مش دلوقتي</button>
+</div>
+
+<script src="./main.js?v=13" defer></script>
+
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    var p = document.getElementById('getapp'); if (p) p.classList.add('open');
+  }, 2000);
+});
+</script>
+</body>
+</html>
