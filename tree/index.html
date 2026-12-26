@@ -274,6 +274,16 @@
     display: flex; align-items: center; justify-content: center;
     text-decoration: none; box-sizing: border-box;
   }
+  /* The delete confirmation, in the sheet and in the page's own words: a
+     WebView can answer a native confirm() with false and never show it, so the
+     page never asks the system. */
+  .confirm-box {
+    margin-top: 10px; padding: 12px 14px; border-radius: 16px;
+    background: rgba(122,31,43,.18); border: 1px solid rgba(122,31,43,.45);
+  }
+  .confirm-text { font-size: 13.5px; line-height: 1.7; color: #F3D9DD; }
+  .confirm-row { display: flex; gap: 8px; }
+  .confirm-row .cta { margin-top: 10px; height: 42px; font-size: 15px; }
   .close {
     position: absolute; top: 6px; inset-inline-start: 8px; z-index: 3;
     width: 40px; height: 40px; display: grid; place-items: center;
@@ -418,6 +428,13 @@
   <!-- The owner can take any ornament off his own tree; anyone else can report
        one. Both are hidden by default and shown by openSheet. -->
   <button class="cta" id="sheet-delete-btn" style="display:none;background:#7A1F2B">امسح الزينة دي</button>
+  <div class="confirm-box" id="sheet-delete-confirm" hidden>
+    <div class="confirm-text">هتحذف الزينة ورسالتها نهائياً، ومش هترجع</div>
+    <div class="confirm-row">
+      <button class="cta" id="sheet-delete-yes" style="background:#7A1F2B">حذف</button>
+      <button class="cta" id="sheet-delete-no" style="background:transparent;border:1px solid #ffffff33;color:#DCE9F7">إلغاء</button>
+    </div>
+  </div>
   <button class="cta" id="sheet-report-btn" style="display:none;background:transparent;border:1px solid #ffffff33;color:#DCE9F7">بلّغ عن الزينة</button>
 </div>
 
@@ -450,6 +467,6 @@
 
 </div>
 
-<script src="./main.js?v=63" defer></script>
+<script src="./main.js?v=64" defer></script>
 </body>
 </html>

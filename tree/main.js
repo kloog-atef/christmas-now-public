@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T18:45Z';
+const DOC_V = '2026-12-26T18:55Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 58';
+const WEB_BUILD = 'web 59';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 28;
+const CONTENT_V = 29;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -132,6 +132,10 @@ const CHANGELOG = {
   22: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
     'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+  ],
+  29: [
+    'زرار مسح الزينة بقى يشتغل مع كل زينة، مش مرة واحدة بس',
+    'قبل المسح بيطلع تأكيد: هتحذف الزينة ورسالتها نهائياً، ومش هترجع',
   ],
   28: [
     'التلج بقى أكبر شوية',
@@ -724,11 +728,35 @@ function openSheet(deco) {
   // answers without an error and would otherwise look like it worked.
   const delBtn = document.getElementById('sheet-delete-btn');
   const repBtn = document.getElementById('sheet-report-btn');
+  const delBox = document.getElementById('sheet-delete-confirm');
+  const delYes = document.getElementById('sheet-delete-yes');
+  const delNo = document.getElementById('sheet-delete-no');
   const ownerView = !!(VIEWER_SUB && treeRow && treeRow.owner_id === VIEWER_SUB);
+  // The sheet element outlives every open, so its buttons carry state from the
+  // last ornament. A delete that worked left the button disabled, and nothing
+  // put it back: the owner could delete exactly one ornament per page load and
+  // the button was dead for the rest of the session. Every open starts clean.
   if (delBtn) {
     delBtn.style.display = ownerView ? '' : 'none';
-    delBtn.onclick = async () => {
-      delBtn.disabled = true;
+    delBtn.disabled = false;
+    if (delBox) delBox.hidden = true;
+    if (delYes) delYes.disabled = false;
+    if (delNo) delNo.disabled = false;
+    if (delYes) delYes.onclick = null;
+    delBtn.onclick = () => {
+      if (delBox) delBox.hidden = false;
+    };
+    if (delNo) delNo.onclick = () => {
+      if (delBox) delBox.hidden = true;
+    };
+    if (delYes) delYes.onclick = async () => {
+      // No native confirm(): inside a WebView it can answer false without ever
+      // drawing, which reads as a button that does nothing. The page asks in
+      // its own box, and the delete is confirmed by the row coming back.
+      delYes.disabled = true;
+      delNo.disabled = true;
+      const note = document.getElementById('sheet-publish-note');
+      if (note) note.textContent = '';
       try {
         const res = await fetch(SUPABASE_URL + '/rest/v1/tree_decorations?id=eq.' + encodeURIComponent(deco.id) + '&select=id', {
           method: 'DELETE',
@@ -736,16 +764,22 @@ function openSheet(deco) {
         });
         const rows = await res.json().catch(() => null);
         if (!res.ok || !Array.isArray(rows) || rows.length !== 1) {
-          document.getElementById('sheet-publish-note').textContent =
-            Array.isArray(rows) && rows.length === 0 ? 'الزينة دي مش موجودة أصلاً' : 'مش قادر أمسحها، جرب تاني';
-          delBtn.disabled = false;
+          if (note) {
+            note.textContent = Array.isArray(rows) && rows.length === 0
+              ? 'الزينة دي مش موجودة أصلاً'
+              : 'مش قادر أمسحها، جرب تاني';
+          }
+          delYes.disabled = false;
+          delNo.disabled = false;
           return;
         }
+        if (delBox) delBox.hidden = true;
         document.getElementById('sheet').classList.remove('open');
         await loadDecorations();
       } catch (e) {
-        document.getElementById('sheet-publish-note').textContent = 'مش قادر أمسحها، جرب تاني';
-        delBtn.disabled = false;
+        if (note) note.textContent = 'مش قادر أمسحها، جرب تاني';
+        delYes.disabled = false;
+        delNo.disabled = false;
       }
     };
   }
