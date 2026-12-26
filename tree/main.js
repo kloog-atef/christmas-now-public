@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 45';
+const WEB_BUILD = 'web 46';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 15;
+const CONTENT_V = 16;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -107,6 +107,9 @@ const CHANGELOG = {
     'مفتاح إظهار الرسالة بيطلب جلسة جديدة من التطبيق وقت الضغط نفسه، ومش بيقفل لوحده من غير سبب',
   ],
   15: [
+    'مفتاح إظهار الرسالة بقى التطبيق نفسه هو اللي بيكتبه، فمش بيتأثر بتوكن قديم',
+  ],
+  16: [
     'مفتاح إظهار الرسالة بقى التطبيق نفسه هو اللي بيكتبه، فمش بيتأثر بتوكن قديم',
   ],
 };
@@ -722,6 +725,9 @@ function publishViaApp(greetingId, want) {
     let settled = false;
     const finish = (v) => { if (!settled) { settled = true; publishWaiter = null; resolve(v); } };
     publishWaiter = finish;
+    // No bridge (someone opened the app view in a browser): fail at once
+    // instead of leaving the switch spinning for ten seconds.
+    if (!window.Cn2Channel || !window.Cn2Channel.postMessage) { finish(null); return; }
     notifyParent({ type: 'cn2:setPublic', greetingId: greetingId, want: want });
     setTimeout(() => finish(null), 10000);
   });
