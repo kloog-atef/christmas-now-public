@@ -183,13 +183,14 @@
   }
   .orn:active { transform: translate(-50%, -50%) scale(1.12); }
   /* snow: a handful of cheap CSS flakes, disabled for reduced motion */
-  /* A crystal, not a dot: a four-point diamond cut out of the same 4px box. The
-     clip-path is static, so the shape costs nothing per frame, and the size,
-     the animation and the range are exactly what the round flakes had. */
+  /* A snowflake, not a dot and not a diamond: a six-pointed star, the same
+     drawing as the snowflake emoji, cut out of a 3.5px box (a touch smaller
+     than the old flakes). The clip-path is static, so the shape costs nothing
+     per frame; the animation, the range and the lightness are unchanged. */
   .flake {
-    position: absolute; top: -6%; width: 4px; height: 4px;
+    position: absolute; top: -6%; width: 3.5px; height: 3.5px;
     background: radial-gradient(circle at 50% 50%, #ffffff 0%, rgba(226,240,255,.92) 45%, rgba(180,215,255,.55) 100%);
-    clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+    clip-path: polygon(50% 0%, 59.5% 33.5%, 93.3% 25%, 69% 50%, 93.3% 75%, 59.5% 66.5%, 50% 100%, 40.5% 66.5%, 6.7% 75%, 31% 50%, 6.7% 25%, 40.5% 33.5%);
     opacity: .85;
     animation: fall linear infinite;
     will-change: transform;
@@ -440,6 +441,6 @@
 
 </div>
 
-<script src="./main.js?v=58" defer></script>
+<script src="./main.js?v=59" defer></script>
 </body>
 </html>
