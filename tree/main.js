@@ -11,14 +11,20 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 
 const CATALOG = [
   ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
-  ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_heart', 'قلب'],
+  ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_gazelle', 'غزالة'],
   ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
 ];
 const SHAPE_AR = Object.fromEntries(CATALOG);
 const SHAPE_IMG = {
   orn_candy_cane: 'cane', orn_bauble: 'bauble', orn_star: 'star', orn_snowman: 'snowman',
-  orn_bell: 'bell', orn_heart: 'heart', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
+  orn_bell: 'bell', orn_gazelle: 'gazelle', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
 };
+// The heart ornament was replaced by the gazelle. A tree decorated before the
+// swap still has decorations carrying the old key, so the old key resolves to
+// the gazelle instead of a missing image.
+const RETIRED = { orn_heart: 'gazelle' };
+const artFor = (key) => SHAPE_IMG[key] || RETIRED[key] || 'cane';
+const labelFor = (key) => SHAPE_AR[key] || (RETIRED[key] ? 'غزالة' : '');
 
 // ---------------------------------------------------------------- numerals
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -126,7 +132,7 @@ async function loadTree() {
 async function loadDecorations() {
   const rows = await getJSON(
     SUPABASE_URL + '/rest/v1/tree_decorations?tree_id=eq.' + treeRow.id +
-    '&select=id,slot,catalog_key,tree_greetings(sender_name,message,owner_reply,created_at)&order=slot'
+    '&select=id,slot,catalog_key,tree_greetings(sender_name,is_anonymous,message,owner_reply,created_at)&order=slot'
   );
   decorations = rows;
   render();
@@ -146,7 +152,7 @@ function render() {
     const u = spot[0], v = spot[1];
     const img = document.createElement('img');
     img.className = 'orn';
-    img.src = './orn/' + (SHAPE_IMG[deco.catalog_key] || 'cane') + '.webp';
+    img.src = './orn/' + artFor(deco.catalog_key) + '.webp';
     img.alt = SHAPE_AR[deco.catalog_key] || '';
     img.loading = 'lazy';
     img.decoding = 'async';
@@ -167,12 +173,18 @@ function greetingOf(deco) {
   return Array.isArray(g) ? (g[0] || {}) : (g || {});
 }
 
+// An ornament sent anonymously shows as "مجهول" and never carries the sender's
+// name: the database stores the flag and keeps sender_name empty for it.
+function senderLabel(g) {
+  return g.is_anonymous ? 'مجهول' : (g.sender_name || '');
+}
+
 function openSheet(deco) {
   const g = greetingOf(deco);
-  document.getElementById('sheet-name').textContent = g.sender_name || '';
+  document.getElementById('sheet-name').textContent = senderLabel(g);
   document.getElementById('sheet-msg').textContent = g.message || '';
-  document.getElementById('sheet-meta').textContent = [SHAPE_AR[deco.catalog_key] || '', arDate(g.created_at)].filter(Boolean).join(' · ');
-  document.getElementById('sheet-img').src = './orn/' + (SHAPE_IMG[deco.catalog_key] || 'cane') + '.webp';
+  document.getElementById('sheet-meta').textContent = [labelFor(deco.catalog_key), arDate(g.created_at)].filter(Boolean).join(' · ');
+  document.getElementById('sheet-img').src = './orn/' + artFor(deco.catalog_key) + '.webp';
   const reply = document.getElementById('sheet-reply');
   if (g.owner_reply) {
     reply.style.display = '';
@@ -192,7 +204,7 @@ function openSheet(deco) {
     type: 'cn2:reply',
     decorationId: deco.id || null,
     slot: deco.slot || null,
-    sender: g.sender_name || '',
+    sender: senderLabel(g),
     message: g.message || '',
   });
   document.getElementById('sheet').classList.add('open');
@@ -232,7 +244,7 @@ function buildChips() {
   }
 }
 
-async function addOrnament(catalogKey, name, message) {
+async function addOrnament(catalogKey, name, message, anonymous) {
   const slotRes = await fetch(SUPABASE_URL + '/rest/v1/rpc/first_free_slot', {
     method: 'POST', headers: { ...HEADERS, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_slug: SLUG }),
@@ -246,7 +258,8 @@ async function addOrnament(catalogKey, name, message) {
     method: 'POST', headers: { ...HEADERS, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       p_slug: SLUG, p_catalog_key: catalogKey, p_slot: slot,
-      p_sender_name: name, p_message: message, p_visitor_key: 'web-' + visitor,
+      p_sender_name: anonymous ? '' : name, p_message: message,
+      p_visitor_key: 'web-' + visitor, p_anonymous: !!anonymous,
     }),
   });
   if (!res.ok) {
@@ -257,6 +270,11 @@ async function addOrnament(catalogKey, name, message) {
   await loadDecorations();
   notifyParent({ type: 'cn2:updated', slug: SLUG, action: 'added' });
 }
+
+// The app asks for a refresh instead of reloading the page after it adds an
+// ornament itself: the page refetches the decorations and re-renders, and the
+// tree image, the sprites and the layout stay exactly as they are.
+window.cn2Reload = () => loadDecorations().catch(() => {});
 
 // -------------------------------------------------------------------- boot
 function snow() {
@@ -295,19 +313,36 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('sheet').addEventListener('click', (e) => {
     if (e.target.id === 'sheet') e.currentTarget.classList.remove('open');
   });
+  // "إرسال مجهول" waives the name: the field is cleared and locked, and the
+  // ornament is stored with the anonymous flag instead of a name.
+  const anonBox = document.getElementById('anon');
+  const anonWrap = document.getElementById('anon-wrap');
+  const nameInput = document.getElementById('name');
+  anonBox.onchange = () => {
+    const on = anonBox.checked;
+    anonWrap.classList.toggle('on', on);
+    nameInput.disabled = on;
+    nameInput.value = '';
+    nameInput.placeholder = on ? 'هيظهر باسم مجهول' : 'اسمك';
+    document.getElementById('err').textContent = '';
+  };
+
   document.getElementById('send').onclick = async () => {
-    const name = document.getElementById('name').value.trim();
+    const anonymous = anonBox.checked;
+    const name = anonymous ? '' : nameInput.value.trim();
     const message = document.getElementById('message').value.trim();
     const err = document.getElementById('err');
     err.textContent = '';
-    if (!name) { err.textContent = 'اكتب اسمك'; return; }
+    if (!anonymous && !name) { err.textContent = 'اكتب اسمك'; return; }
     if (!message) { err.textContent = 'اكتب رسالتك'; return; }
     const btn = document.getElementById('send');
     btn.disabled = true;
     try {
-      await addOrnament(picked, name, message);
+      await addOrnament(picked, name, message, anonymous);
       document.getElementById('form').classList.remove('open');
       document.getElementById('message').value = '';
+      anonBox.checked = false;
+      anonBox.onchange();
     } catch (e) {
       const code = String(e.message || e);
       err.textContent = code.includes('full') ? 'الشجرة اتملت، جرب شجرة تانية'

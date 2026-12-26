@@ -90,7 +90,13 @@
     padding: 5px 0; box-sizing: content-box;
     border: 0; background: none;
     cursor: pointer;
-    filter: drop-shadow(0 4px 7px rgba(0,0,0,.55));
+    /* The sprites carry their own painted shadow, so no CSS filter here: a
+       drop-shadow on every ornament forces an offscreen pass per image on
+       Android's WebView, which is what made the scene stutter while typing.
+       contain + a promoted layer keep a repaint of one ornament from touching
+       the tree behind it. */
+    contain: layout paint style;
+    will-change: transform;
     transition: transform .15s ease;
   }
   .orn:active { transform: translate(-50%, -50%) scale(1.12); }
@@ -122,7 +128,7 @@
     border-top: 1px solid var(--gold-soft);
     border-radius: 22px 22px 0 0;
     padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0));
-    transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    transform: translateY(105%); transition: transform .09s cubic-bezier(.2,.8,.2,1);
     max-height: 82dvh; overflow-y: auto;
   }
   .panel.open { transform: translateY(0); }
@@ -168,6 +174,17 @@
     color: var(--text); font-family: inherit; font-size: 15.5px;
   }
   textarea { min-height: 84px; resize: none; }
+  .namerow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .namerow input { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+  .anon {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 6px; cursor: pointer;
+    padding: 11px 13px; border-radius: 14px; font-size: 13.5px; color: var(--muted);
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12);
+    -webkit-user-select: none; user-select: none;
+  }
+  .anon input { width: 17px; height: 17px; margin: 0; accent-color: var(--red); }
+  .anon.on { color: #fff; border-color: var(--gold-soft); background: rgba(179,18,43,.55); }
+  input:disabled { opacity: .45; }
   .err { color: #ff9a9a; font-size: 13px; margin-top: 8px; min-height: 18px; }
 </style>
 </head>
@@ -211,12 +228,18 @@
   <h3>علّق تزيينة</h3>
   <div class="from">اسمك والرسالة هيظهروا جوه التزيينة</div>
   <div class="chips" id="chips"></div>
-  <input id="name" placeholder="اسمك" maxlength="60" />
+  <div class="namerow">
+    <input id="name" placeholder="اسمك" maxlength="60" />
+    <label class="anon" id="anon-wrap">
+      <input type="checkbox" id="anon" />
+      <span>إرسال مجهول</span>
+    </label>
+  </div>
   <textarea id="message" placeholder="رسالتك" maxlength="500"></textarea>
   <div class="err" id="err"></div>
   <button id="send" class="cta">علّقها على الشجرة</button>
 </div>
 
-<script src="./main.js?v=3" defer></script>
+<script src="./main.js?v=5" defer></script>
 </body>
 </html>
