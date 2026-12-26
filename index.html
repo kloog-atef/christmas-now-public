@@ -60,10 +60,10 @@
 <main>
   <img class="icon" src="./icon-192.png" alt="Christmas Tree" width="104" height="104" />
   <h1>Christmas Tree</h1>
-  <p class="lead">شجرة كريسماس تزيّنها انت واصحابك. كل زينة بتوصل برسالة من اللي علّقها.</p>
+  <p class="lead" id="lead">شجرة كريسماس تزيّنها انت واصحابك. كل زينة بتوصل برسالة من اللي علّقها.</p>
 
   <div class="actions">
-    <a class="btn primary" href="./tree/?tree=u-2964dd5a0f">افتح الشجرة</a>
+    <a class="btn primary" id="open" href="./tree/">افتح الشجرة</a>
     <a class="btn secondary" id="apk" href="./downloads/ChristmasNOW_v2_arm64.apk">نزّل التطبيق</a>
     <div class="meta" id="ver">أندرويد · تحميل مباشر</div>
   </div>
@@ -74,6 +74,22 @@
 </main>
 
 <script>
+  // Every share link carries the tree it belongs to (?t=<slug>), so opening a
+  // friend's link opens the friend's tree. Without it we never guess: we say the
+  // link is incomplete instead of opening somebody else's tree.
+  const SLUG = new URLSearchParams(location.search).get('t') || '';
+  const openBtn = document.getElementById('open');
+  if (SLUG) {
+    openBtn.href = './tree/?tree=' + encodeURIComponent(SLUG);
+  } else {
+    openBtn.removeAttribute('href');
+    openBtn.textContent = 'اللينك ده مش كامل';
+    openBtn.style.opacity = '.6';
+    openBtn.style.pointerEvents = 'none';
+    document.getElementById('lead').textContent =
+      'اللينك اللي فتحته مش فيه شجرة. اطلب من صاحبك يبعتلك اللينك من التطبيق تاني.';
+  }
+
   // Snow, matching the tree scene.
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const box = document.getElementById('snow');

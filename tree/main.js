@@ -409,7 +409,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('share').onclick = async () => {
     const btn = document.getElementById('share');
-    const link = location.origin + location.pathname + '?tree=' + SLUG;
+    // The share link is the landing page plus this tree's slug, so whoever
+    // opens it gets this tree and not a generic page.
+    const root = location.origin + location.pathname.replace(/tree\/?$/, '');
+    const link = root + '?t=' + encodeURIComponent(SLUG);
     try { await navigator.clipboard.writeText(link); btn.textContent = '✓'; }
     catch (e) { btn.textContent = '…'; }
     setTimeout(() => { btn.textContent = '⇪'; }, 1600);
