@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T10:22Z';
+const DOC_V = '2026-12-26T10:37Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 39';
+const WEB_BUILD = 'web 40';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 7;
+const CONTENT_V = 8;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -65,10 +65,15 @@ const CHANGELOG = {
     'قائمة الزينة بقت مرة واحدة لكل شكل، مش متكررة',
     'القلب اتشال من القائمة نهائي',
   ],
+  8: [
+    'أربع أشكال للشجرة، تختار منها اللي يعجبك',
+    'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
+    'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
+  ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
 // so nothing else in the app reads as changed.
-const CHANGELOG_LEAD = 'زينة جديدة على الشجرة';
+const CHANGELOG_LEAD = 'جديد الشجرة';
 
 // Android's WebView can have DOM storage switched off, and then any touch of
 // localStorage throws. That silently killed the update card: the version read
@@ -362,6 +367,8 @@ function layoutFor(count, style) {
 async function loadOwnerCard() {
   const btn = document.getElementById('owner-btn');
   if (!btn) return;
+  // Nothing new appears before he taps تحديث, this card included.
+  if (appliedV() < CONTENT_V) return;
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/tree_owner_card', {
       method: 'POST',
