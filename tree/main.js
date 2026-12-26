@@ -394,6 +394,26 @@ async function addOrnament(catalogKey, name, message, anonymous) {
 // tree image, the sprites and the layout stay exactly as they are.
 window.cn2Reload = () => loadDecorations().catch(() => {});
 
+// GitHub Pages serves this page with cache-control: max-age=600, and an Android
+// WebView will happily reuse it, so a device can sit on an old copy of the page
+// and never see a new update card. On every load, ask for the current content
+// version with caching bypassed; if the server is ahead of the code running
+// here, reload once with a cache-busting query so the new page is fetched.
+window.cn2CheckFresh = async () => {
+  try {
+    const res = await fetch('./content-version.json?cb=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const info = await res.json();
+    const serverV = Number(info && info.contentVersion);
+    if (serverV && serverV > CONTENT_V && !sessionStorage.getItem('cn2fresh')) {
+      sessionStorage.setItem('cn2fresh', '1');
+      const u = new URL(location.href);
+      u.searchParams.set('cb', String(Date.now()));
+      location.replace(u.toString());
+    }
+  } catch (e) {}
+};
+
 // --------------------------------------------------------- content update UI
 // Shown once on open when a newer content version exists, and reachable later
 // from the pill in the header. Nothing is applied until the button is pressed.
@@ -467,6 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyTreeArt();
   snow();
   wireContentCard();
+  cn2CheckFresh();
 
   document.getElementById('share').onclick = async () => {
     const btn = document.getElementById('share');
