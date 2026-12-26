@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T09:02Z';
+const DOC_V = '2026-12-26T09:12Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 32';
+const WEB_BUILD = 'web 33';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -662,6 +662,7 @@ function snow() {
 
 document.addEventListener('DOMContentLoaded', () => {
   if (EMBED) {
+    document.body.classList.add('embed');
     document.querySelector('header').style.display = 'none';
     document.getElementById('share').style.display = 'none';
     // Inside the app this is the owner looking at his own tree. He cannot
