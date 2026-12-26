@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T07:40Z';
+const DOC_V = '2026-12-26T07:45Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -640,6 +640,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (EMBED) {
     document.querySelector('header').style.display = 'none';
     document.getElementById('share').style.display = 'none';
+    // Inside the app this is the owner looking at his own tree. He cannot
+    // decorate for himself: his friends do that through the link. The add
+    // control is removed from the document, not disabled or hidden, and the
+    // form it opens goes with it.
+    const addBtn = document.getElementById('add-btn');
+    if (addBtn) addBtn.remove();
+    const form = document.getElementById('form');
+    if (form) form.remove();
+    const bottom = document.getElementById('bottom');
+    if (bottom) bottom.style.paddingTop = '0';
   }
   buildChips();
   applyTreeArt();
@@ -666,7 +676,8 @@ document.addEventListener('DOMContentLoaded', () => {
     catch (e) { btn.textContent = '…'; }
     setTimeout(() => { btn.textContent = '⇪'; }, 1600);
   };
-  document.getElementById('add-btn').onclick = () => { if (!openPanel('form')) queuePanel('form'); };
+  const addBtnEl = document.getElementById('add-btn');
+  if (addBtnEl) addBtnEl.onclick = () => { if (!openPanel('form')) queuePanel('form'); };
   const later = document.getElementById('getapp-later');
   if (later) later.onclick = () => {
     store.set('cn2appoffer', 'no');
