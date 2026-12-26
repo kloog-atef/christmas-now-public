@@ -264,9 +264,17 @@ async function loadTree() {
 }
 
 async function loadDecorations() {
+  // Two paths, deliberately. Only the tree's owner asks for the greeting text;
+  // a visitor's request never mentions it, so the field cannot come back at all
+  // rather than coming back null. The row-level policy still guards the owner's
+  // request, but a privacy feature should not rest on one layer alone.
+  const isOwner = !!(VIEWER_SUB && treeRow && treeRow.owner_id === VIEWER_SUB);
+  const select = isOwner
+    ? 'id,slot,catalog_key,tree_greetings(id,sender_name,is_anonymous,is_public,message,owner_reply,created_at)'
+    : 'id,slot,catalog_key';
   const rows = await getJSON(
     SUPABASE_URL + '/rest/v1/tree_decorations?tree_id=eq.' + treeRow.id +
-    '&select=id,slot,catalog_key,tree_greetings(id,sender_name,is_anonymous,is_public,message,owner_reply,created_at)&order=slot'
+    '&select=' + select + '&order=slot'
   );
   decorations = rows;
   render();
