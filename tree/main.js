@@ -231,8 +231,13 @@ function senderLabel(g) {
 
 function openSheet(deco) {
   const g = greetingOf(deco);
-  document.getElementById('sheet-name').textContent = senderLabel(g);
-  document.getElementById('sheet-msg').textContent = g.message || '';
+  // A greeting is private until its owner publishes it, so the row simply is
+  // not there for anyone else. Say that plainly instead of showing a blank.
+  const isPrivate = !g || Object.keys(g).length === 0;
+  document.getElementById('sheet-name').textContent = isPrivate ? 'رسالة خاصة' : senderLabel(g);
+  document.getElementById('sheet-msg').textContent = isPrivate
+    ? 'الرسالة دي لصاحب الشجرة بس'
+    : (g.message || '');
   document.getElementById('sheet-meta').textContent = [labelFor(deco.catalog_key), arDate(g.created_at)].filter(Boolean).join(' · ');
   document.getElementById('sheet-img').src = './orn/' + artFor(deco.catalog_key) + '.webp';
   const reply = document.getElementById('sheet-reply');
@@ -249,7 +254,7 @@ function openSheet(deco) {
   }
   const replyBtn = document.getElementById('sheet-reply-btn');
   const embedded = EMBED || (window.parent && window.parent !== window);
-  replyBtn.style.display = embedded ? '' : 'none';
+  replyBtn.style.display = embedded && !isPrivate ? '' : 'none';
   replyBtn.onclick = () => notifyParent({
     type: 'cn2:reply',
     decorationId: deco.id || null,
