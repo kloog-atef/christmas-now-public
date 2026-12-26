@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T10:37Z';
+const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 40';
+const WEB_BUILD = 'web 41';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 9;
+const CONTENT_V = 11;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -75,6 +75,20 @@ const CHANGELOG = {
     'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
     'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
     'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
+  ],
+  10: [
+    'أربع أشكال للشجرة، تختار منها اللي يعجبك',
+    'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
+    'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
+    'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
+    'الشجرة في التطبيق بقت تعرض الزينة كلها صح',
+  ],
+  11: [
+    'أربع أشكال للشجرة، تختار منها اللي يعجبك',
+    'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
+    'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
+    'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
+    'الشجرة في التطبيق بقت تعرض الزينة كلها صح',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -642,6 +656,11 @@ let picked = 'orn_candy_cane';
 
 function buildChips() {
   const chips = document.getElementById('chips');
+  // The app view removes the add form and the chip row lives inside it, so
+  // there is nothing to build there. Returning is the whole point: this used to
+  // throw here, which killed the rest of the boot sequence and left the app view
+  // with no ornaments, no share button and no update card.
+  if (!chips) return;
   // Rebuilt, never appended to: this runs again after a content update is
   // applied, and appending is what put every ornament in the list twice.
   chips.replaceChildren();
@@ -904,9 +923,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const bottom = document.getElementById('bottom');
     if (bottom) bottom.style.paddingTop = '0';
   }
-  buildChips();
+  // Each step stands on its own: one that fails must not take the ornaments,
+  // the share button and the update card down with it.
+  try { buildChips(); } catch (e) {}
   applyTreeArt();
   snow();
+  // The tree itself comes first: the wiring below belongs to the add form, and
+  // in the app view that form is gone. Loading last meant a missing form element
+  // took the ornaments down with it.
+  loadTree().catch(() => { document.getElementById('count').textContent = 'مش قادر أوصل للسيرفر'; });
   // The content card is an app thing. On the open web there is no card, no pill
   // and nothing about updates; the freshness check still runs, silently.
   if (EMBED) {
@@ -1023,5 +1048,4 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally { btn.disabled = false; }
   };
 
-  loadTree().catch(() => { document.getElementById('count').textContent = 'مش قادر أوصل للسيرفر'; });
 });
