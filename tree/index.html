@@ -176,7 +176,13 @@
 
 <div id="stage">
   <div id="scene">
-    <img id="tree-img" src="./img/tree.webp" alt="" decoding="async" fetchpriority="high" />
+    <!-- Bare-apex render: the topper is drawn on top by main.js. The old tree
+         image stays in the repo and loads if this one is ever missing. -->
+    <img id="tree-img" src="./img/tree-bare.webp"
+         srcset="./img/tree-bare-1x.webp 236w, ./img/tree-bare.webp 430w"
+         sizes="(max-width: 430px) 100vw, 430px"
+         alt="" decoding="async" fetchpriority="high"
+         onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./img/tree.webp';" />
     <div id="orn-layer"></div>
     <img id="topper-img" alt="" decoding="async" />
   </div>
