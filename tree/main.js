@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T09:32Z';
+const DOC_V = '2026-12-26T09:42Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 35';
+const WEB_BUILD = 'web 36';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;

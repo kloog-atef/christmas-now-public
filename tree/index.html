@@ -44,13 +44,19 @@
   }
   /* One entry point for the app, in the corner opposite the share control:
      always visible from the first paint, never over the tree or the header. */
+  /* The page's main call to action for a visitor: big enough to hit, gold enough
+     to stand off the night sky, still a corner pill that covers nothing. */
   #getapp-corner {
     position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-end: 14px;
-    height: 34px; padding: 0 12px; border-radius: 999px; z-index: 12;
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--surface); border: 1px solid var(--gold-soft); color: var(--gold);
-    font-family: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none;
+    height: 46px; padding: 0 18px; border-radius: 999px; z-index: 12;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(180deg, #e8d3a0, var(--gold));
+    color: #10261f; border: 1px solid rgba(255,255,255,.35);
+    box-shadow: 0 6px 18px rgba(0,0,0,.35), 0 0 0 1px rgba(217,192,138,.25);
+    font-family: inherit; font-size: 15px; font-weight: 800; text-decoration: none;
   }
+  #getapp-corner .dl { font-size: 18px; line-height: 1; }
+  #getapp-corner:active { transform: translateY(1px); }
   #share {
     position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-start: 14px;
     width: 38px; height: 38px; border-radius: 50%;
@@ -267,7 +273,7 @@
   <div id="count"></div>
 </header>
 <button id="share" aria-label="شارك">⇪</button>
-<a id="getapp-corner" href="../index.html" aria-label="نزّل التطبيق">⤓ التطبيق</a>
+<a id="getapp-corner" href="../index.html" aria-label="نزّل التطبيق"><span class="dl" aria-hidden="true">⤓</span><span>نزّل التطبيق</span></a>
 <button id="pack-btn" aria-label="تحديث">🎁 تحديث جديد</button>
 
 <div id="stage">
@@ -334,6 +340,6 @@
 
 </div>
 
-<script src="./main.js?v=35" defer></script>
+<script src="./main.js?v=36" defer></script>
 </body>
 </html>
