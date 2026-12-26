@@ -512,6 +512,13 @@ document.addEventListener('DOMContentLoaded', () => {
   snow();
   wireContentCard();
   cn2CheckFresh();
+  // The app keeps this page alive across backgrounding, so a page loaded once
+  // would never see a newer content version. Re-check while it is open and when
+  // it comes back to the foreground.
+  setInterval(cn2CheckFresh, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) cn2CheckFresh();
+  });
 
   document.getElementById('share').onclick = async () => {
     const btn = document.getElementById('share');

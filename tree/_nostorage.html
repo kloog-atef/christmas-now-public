@@ -279,11 +279,9 @@
 
 
 <script>
-try { Object.defineProperty(window, 'localStorage', { get() { throw new Error('dom storage disabled'); } }); } catch (e) {}
-try { Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('dom storage disabled'); } }); } catch (e) {}
-window.__errs = [];
-window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });
+try { Object.defineProperty(window, 'localStorage', { get() { throw new Error('x'); } }); } catch (e) {}
+try { Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('x'); } }); } catch (e) {}
 </script>
-<script src="./main.js?v=8" defer></script>
+<script src="./main.js?v=9" defer></script>
 </body>
 </html>
