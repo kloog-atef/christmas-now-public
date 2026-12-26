@@ -72,8 +72,10 @@
   /* A visitor can see who the tree belongs to: one circle, one name, nothing
      else. Both come from a database function that returns only those two
      fields, so there is no wider profile behind this card to read. */
+  /* Bottom corner, above the controls: the top corners already hold the share
+     control and the get-app pill, and a circle must never sit under either. */
   #owner-btn {
-    position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-end: 14px;
+    position: absolute; bottom: calc(74px + env(safe-area-inset-bottom, 0)); inset-inline-end: 14px;
     width: 40px; height: 40px; border-radius: 50%; padding: 0; z-index: 12;
     display: none; align-items: center; justify-content: center; overflow: hidden;
     background: rgba(11,32,45,.85); border: 1.5px solid var(--gold-soft); cursor: pointer;

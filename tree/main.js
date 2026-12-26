@@ -877,6 +877,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (addBtn) addBtn.remove();
     const corner = document.getElementById('getapp-corner');
     if (corner) corner.remove();
+    // The app draws its own circle for the owner's own face, in the same
+    // corner, so the page's copy is removed rather than drawn underneath it.
+    const ownerBtn = document.getElementById('owner-btn');
+    if (ownerBtn) ownerBtn.remove();
+    const ownerCard = document.getElementById('owner-card');
+    if (ownerCard) ownerCard.remove();
     // Nothing but the tree inside the app: no credit, no marker.
     const credit = document.querySelector('#bottom .credit');
     if (credit) credit.remove();
@@ -900,8 +906,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const mark = document.getElementById('doc-mark');
   if (mark) mark.remove();
-  wireOwnerCard();
-  loadOwnerCard();
+  if (!EMBED) {
+    wireOwnerCard();
+    loadOwnerCard();
+  }
   reportEvent('load');
   cn2CheckFresh();
   cn2CheckDoc();
