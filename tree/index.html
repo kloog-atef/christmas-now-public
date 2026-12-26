@@ -80,13 +80,16 @@
     filter: drop-shadow(0 3px 6px rgba(0,0,0,.45));
   }
   #topper-img.on { display: block; }
+  /* The ornament art is trimmed to its own shape, so nothing is drawn behind
+     it: the sprite sits straight on the branches with its own soft shadow.
+     min-width keeps the tap target at 44px even for a thin cane or reindeer. */
   .orn {
     position: absolute; transform: translate(-50%, -50%);
-    width: 13%; aspect-ratio: 1; object-fit: cover;
-    padding: 0; border-radius: 50%;
-    background: #0a223e; border: 1.5px solid var(--gold-soft);
+    height: 8.5%; width: auto; min-width: 44px; max-width: 16%;
+    object-fit: contain;
+    padding: 0; border: 0; background: none;
     cursor: pointer;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,.45));
+    filter: drop-shadow(0 4px 7px rgba(0,0,0,.55));
     transition: transform .15s ease;
   }
   .orn:active { transform: translate(-50%, -50%) scale(1.12); }
