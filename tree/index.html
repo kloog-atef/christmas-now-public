@@ -63,6 +63,23 @@
     -webkit-user-select: none; user-select: none; pointer-events: none;
   }
   #orn-layer { position: absolute; inset: 0; }
+  /* The topper sits on the apex branch, in proportion with the ornaments. */
+  #topper-img {
+    position: absolute;
+    left: 50%;
+    top: 13.5%;
+    /* Same visual height for every topper: the files are trimmed to their own
+       artwork, so a wide sleigh and a tall angel both read at this size. */
+    height: 9%;
+    width: auto;
+    max-width: 26%;
+    transform: translate(-50%, 0);
+    object-fit: contain;
+    display: none;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,.45));
+  }
+  #topper-img.on { display: block; }
   .orn {
     position: absolute; transform: translate(-50%, -50%);
     width: 13%; aspect-ratio: 1; object-fit: cover;
@@ -161,6 +178,7 @@
   <div id="scene">
     <img id="tree-img" src="./img/tree.webp" alt="" decoding="async" fetchpriority="high" />
     <div id="orn-layer"></div>
+    <img id="topper-img" alt="" decoding="async" />
   </div>
 </div>
 

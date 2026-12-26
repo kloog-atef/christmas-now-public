@@ -85,11 +85,30 @@ async function getJSON(url) {
   return res.json();
 }
 
+const TOPPER_IMG = {
+  star: 'star', bell: 'bell', candy_cane: 'candy_cane', reindeer: 'reindeer',
+  santa: 'santa', santa_head: 'santa_head', sleigh: 'sleigh', angel: 'angel',
+};
+
+/// Puts the owner's chosen topper on the apex. A missing key or a broken file
+/// leaves the tree without a topper instead of breaking the scene.
+function applyTopper(topperKey) {
+  const img = document.getElementById('topper-img');
+  if (!img) return;
+  const file = TOPPER_IMG[topperKey];
+  if (!file) { img.classList.remove('on'); img.removeAttribute('src'); return; }
+  img.onerror = () => img.classList.remove('on');
+  img.onload = () => img.classList.add('on');
+  img.src = './topper/' + file + '.png';
+  img.alt = '';
+}
+
 async function loadTree() {
   const rows = await getJSON(SUPABASE_URL + '/rest/v1/christmas_trees?slug=eq.' + encodeURIComponent(SLUG) + '&select=id,slug,title,topper');
   treeRow = rows[0];
   if (!treeRow) { document.getElementById('title').textContent = 'الشجرة مش موجودة'; return; }
   document.getElementById('title').textContent = treeRow.title || 'شجرة';
+  applyTopper(treeRow.topper);
   await loadDecorations();
 }
 
