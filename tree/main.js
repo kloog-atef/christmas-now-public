@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T09:52Z';
+const DOC_V = '2026-12-26T10:02Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 37';
+const WEB_BUILD = 'web 38';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -642,8 +642,21 @@ function openPanel(id) {
   const el = document.getElementById(id);
   if (!el) return false;
   if (anyPanelOpen()) return false;
+  el.style.display = '';
   el.classList.add('open');
   return true;
+}
+
+/// Closing takes the panel out of layout once it has slid away. A transform-only
+/// close depends on the compositor repainting, and in some WebViews it does not:
+/// the panel stays on screen and the close button looks dead.
+function closePanel(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('open');
+  setTimeout(() => {
+    if (!el.classList.contains('open')) el.style.display = 'none';
+  }, 200);
 }
 let pendingPanel = null;
 function queuePanel(id) { pendingPanel = id; tryShowPending(); }
@@ -767,12 +780,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!closer) return;
     event.preventDefault();
     event.stopPropagation();
-    const el = document.getElementById(closer.dataset.close);
-    if (el) el.classList.remove('open');
+    closePanel(closer.dataset.close);
     pendingPanel = null;
   }, true);
   document.getElementById('sheet').addEventListener('click', (e) => {
-    if (e.target.id === 'sheet') e.currentTarget.classList.remove('open');
+    if (e.target.id === 'sheet') closePanel('sheet');
   });
   // "إرسال مجهول" waives the name: the field is cleared and locked, and the
   // ornament is stored with the anonymous flag instead of a name.
