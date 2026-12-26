@@ -185,6 +185,13 @@
   .anon input { width: 17px; height: 17px; margin: 0; accent-color: var(--red); }
   .anon.on { color: #fff; border-color: var(--gold-soft); background: rgba(179,18,43,.55); }
   input:disabled { opacity: .45; }
+  .publish {
+    display: none; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+    font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,.06); color: var(--muted);
+    border: 1px solid rgba(255,255,255,.14);
+  }
+  .publish.public { background: rgba(28,74,52,.55); color: #9fd6b3; border-color: rgba(96,170,120,.45); }
   .err { color: #ff9a9a; font-size: 13px; margin-top: 8px; min-height: 18px; }
   /* ---------- content update card ---------- */
   .packlist { list-style: none; margin: 12px 0 0; padding: 0; }
@@ -240,6 +247,7 @@
   <div class="from" id="sheet-meta"></div>
   <div class="msg" id="sheet-msg"></div>
   <div class="reply" id="sheet-reply"></div>
+  <button class="publish" id="sheet-publish"></button>
   <button class="cta" id="sheet-reply-btn">اكتب رد</button>
 </div>
 
@@ -269,6 +277,6 @@
   <button id="pack-later" class="later">مش دلوقتي</button>
 </div>
 
-<script src="./main.js?v=6" defer></script>
+<script src="./main.js?v=7" defer></script>
 </body>
 </html>

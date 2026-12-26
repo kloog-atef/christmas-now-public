@@ -16,9 +16,18 @@ function headers() {
     ? { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + VIEWER_TOKEN }
     : HEADERS;
 }
+let VIEWER_SUB = '';
+function subOf(token) {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = JSON.parse(decodeURIComponent(escape(atob(payload))));
+    return json.sub || '';
+  } catch (e) { return ''; }
+}
 window.cn2SetToken = (token) => {
   VIEWER_TOKEN = typeof token === 'string' ? token : '';
-  loadDecorations().catch(() => {});
+  VIEWER_SUB = VIEWER_TOKEN ? subOf(VIEWER_TOKEN) : '';
+  loadTree().catch(() => {});
 };
 const SLUG = new URLSearchParams(location.search).get('tree') || 'qa-tree-2';
 const EMBED = new URLSearchParams(location.search).get('embed') === '1';
@@ -187,7 +196,7 @@ function applyTopper(topperKey) {
 }
 
 async function loadTree() {
-  const rows = await getJSON(SUPABASE_URL + '/rest/v1/christmas_trees?slug=eq.' + encodeURIComponent(SLUG) + '&select=id,slug,title,topper');
+  const rows = await getJSON(SUPABASE_URL + '/rest/v1/christmas_trees?slug=eq.' + encodeURIComponent(SLUG) + '&select=id,slug,title,topper,owner_id');
   treeRow = rows[0];
   if (!treeRow) { document.getElementById('title').textContent = 'الشجرة مش موجودة'; return; }
   document.getElementById('title').textContent = treeRow.title || 'شجرة';
@@ -198,7 +207,7 @@ async function loadTree() {
 async function loadDecorations() {
   const rows = await getJSON(
     SUPABASE_URL + '/rest/v1/tree_decorations?tree_id=eq.' + treeRow.id +
-    '&select=id,slot,catalog_key,tree_greetings(sender_name,is_anonymous,is_public,message,owner_reply,created_at)&order=slot'
+    '&select=id,slot,catalog_key,tree_greetings(id,sender_name,is_anonymous,is_public,message,owner_reply,created_at)&order=slot'
   );
   decorations = rows;
   render();
@@ -270,6 +279,38 @@ function openSheet(deco) {
   } else {
     reply.style.display = 'none';
   }
+  // Only the tree's owner gets the publish control, and only on his own tree.
+  const publishBtn = document.getElementById('sheet-publish');
+  const isOwner = !!(VIEWER_SUB && treeRow && treeRow.owner_id === VIEWER_SUB);
+  if (publishBtn) {
+    if (isOwner && !isPrivate && g.id) {
+      const shown = g.is_public === true;
+      publishBtn.style.display = '';
+      publishBtn.textContent = shown ? 'ظاهرة للزوار ✓ — اضغط تخليها خاصة' : 'خاصة — اضغط تخليها ظاهرة للزوار';
+      publishBtn.classList.toggle('public', shown);
+      publishBtn.onclick = async () => {
+        publishBtn.disabled = true;
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
+            method: 'PATCH',
+            headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ is_public: !shown }),
+          });
+          if (!res.ok) throw new Error('patch');
+          await loadDecorations();
+          openSheet(deco);
+        } catch (e) {
+          publishBtn.textContent = 'مش قادر أغيّرها دلوقتي، جرب تاني';
+        } finally {
+          publishBtn.disabled = false;
+        }
+      };
+    } else {
+      publishBtn.style.display = 'none';
+      publishBtn.onclick = null;
+    }
+  }
+
   const replyBtn = document.getElementById('sheet-reply-btn');
   const embedded = EMBED || (window.parent && window.parent !== window);
   replyBtn.style.display = embedded && !isPrivate ? '' : 'none';
