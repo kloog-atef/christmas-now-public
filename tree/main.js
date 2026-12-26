@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 41';
+const WEB_BUILD = 'web 42';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 11;
+const CONTENT_V = 12;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -89,6 +89,14 @@ const CHANGELOG = {
     'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
     'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
     'الشجرة في التطبيق بقت تعرض الزينة كلها صح',
+  ],
+  12: [
+    'أربع أشكال للشجرة، تختار منها اللي يعجبك',
+    'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
+    'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
+    'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
+    'الشجرة في التطبيق بقت تعرض الزينة كلها صح',
+    'الزينة اللي مش متاحة مش هتظهر في القائمة، ولو حصلت مشكلة الرسالة هتقول السبب',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -184,7 +192,24 @@ const IMG_V2 = {
 // heart; the heart is gone, so a visitor sees the same twelve shapes whether or
 // not they have applied the newer art. Old decorations still resolve through
 // RETIRED.
-const catalog = () => CATALOG_V2;
+// The picker shows what the server will actually accept. The database is the
+// authority on which ornaments are live, so a key the server rejects can never
+// be offered: that is exactly how "بابا نويل" was selectable and then refused.
+let activeOrnKeys = null;
+const catalog = () => (activeOrnKeys
+  ? CATALOG_V2.filter(([key]) => activeOrnKeys.has(key))
+  : CATALOG_V2);
+async function loadActiveCatalog() {
+  try {
+    const rows = await getJSON(SUPABASE_URL +
+      '/rest/v1/decoration_catalog?kind=eq.ornament&is_active=eq.true&select=key');
+    if (Array.isArray(rows) && rows.length) {
+      activeOrnKeys = new Set(rows.map((r) => r.key));
+    }
+  } catch (e) {
+    activeOrnKeys = null;
+  }
+}
 const SHAPE_AR = Object.fromEntries([...CATALOG_V1, ...CATALOG_V2]);
 const SHAPE_IMG = { ...IMG_V1, ...IMG_V2 };
 // A tree decorated before a swap keeps its decorations: the old key still
@@ -665,7 +690,9 @@ function buildChips() {
   // applied, and appending is what put every ornament in the list twice.
   chips.replaceChildren();
   const seen = new Set();
-  for (const [key, label] of catalog()) {
+  const list = catalog();
+  if (list.length && !list.some(([key]) => key === picked)) picked = list[0][0];
+  for (const [key, label] of list) {
     // One entry per key, whatever the catalog does later.
     if (seen.has(key)) continue;
     seen.add(key);
@@ -925,7 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   // Each step stands on its own: one that fails must not take the ornaments,
   // the share button and the update card down with it.
-  try { buildChips(); } catch (e) {}
+  loadActiveCatalog().finally(() => { try { buildChips(); } catch (e) {} });
   applyTreeArt();
   snow();
   // The tree itself comes first: the wiring below belongs to the add form, and
@@ -1042,9 +1069,19 @@ document.addEventListener('DOMContentLoaded', () => {
       anonBox.onchange();
     } catch (e) {
       const code = String(e.message || e);
-      err.textContent = code.includes('full') ? 'الشجرة اتملت، جرب شجرة تانية'
+      // Each refusal the server can return gets its own line. The catch-all
+      // "جرب تاني" hid a real cause for hours: the ornament was not in the live
+      // catalog, so no retry could ever work.
+      err.textContent = code.includes('tree_full') ? 'الشجرة اتملت، جرب شجرة تانية'
         : code.includes('rate') ? 'علّقت كتير في وقت قصير، استنى شوية'
+        : code.includes('decoration_unavailable') ? 'الزينة دي مش متاحة دلوقتي، اختار زينة تانية'
+        : code.includes('slot_taken') ? 'المكان ده اتاخد، دوس تاني'
+        : code.includes('message_invalid') ? 'الرسالة فاضية أو طويلة'
+        : code.includes('sender_invalid') ? 'اكتب اسمك'
+        : code.includes('tree_not_found') ? 'الشجرة مش موجودة'
         : 'مش قادر أعلقها دلوقتي، جرب تاني';
+      // The raw code goes to the console, never to his screen.
+      try { console.warn('add_decoration refused:', code); } catch (e2) {}
     } finally { btn.disabled = false; }
   };
 
