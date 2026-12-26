@@ -36,6 +36,14 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // Nothing new appears on the tree until the owner accepts it. A content version
 // carries the changelog he reads and the assets it turns on; the page renders
 // the version he has applied and offers the newer one as a card.
+// The version of this document. A page that is already open compares it with
+// the copy on the site and reloads itself when they differ, because a WebView or
+// a tab keeps its document for as long as the process lives: without this, a
+// deploy that changes the markup (a new control on a sheet, for instance) is
+// invisible until something else reloads the page.
+const DOC_V = '2026-12-26T07:40Z';
+const DOC_VERSION_URL = '../doc-version.json';
+
 const CONTENT_V = 7;
 const CHANGELOG = {
   2: [
@@ -554,6 +562,25 @@ async function wireContentCard() {
 }
 
 
+
+// Is this document the deployed one? Called on boot, while the page is open, and
+// when it comes back to the foreground. One reload attempt per live version, so
+// a stale marker can never turn into a loop.
+async function cn2CheckDoc() {
+  try {
+    const res = await fetch(DOC_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const doc = await res.json();
+    const live = doc && doc.docVersion;
+    if (!live || live === DOC_V) return;
+    if (store.sessionGet('cn2docreload') === String(live)) return;
+    store.sessionSet('cn2docreload', String(live));
+    const url = new URL(location.href);
+    url.searchParams.set('v', Date.now());
+    location.replace(url.toString());
+  } catch (e) {}
+}
+
 // One sheet at a time. Panels are absolutely positioned and slide over each
 // other, so anything that wants to open waits until nothing else is open.
 const PANELS = ['sheet', 'form', 'pack', 'getapp'];
@@ -619,12 +646,14 @@ document.addEventListener('DOMContentLoaded', () => {
   snow();
   wireContentCard();
   cn2CheckFresh();
+  cn2CheckDoc();
   // The app keeps this page alive across backgrounding, so a page loaded once
   // would never see a newer content version. Re-check while it is open and when
   // it comes back to the foreground.
   setInterval(cn2CheckFresh, 60000);
+  setInterval(cn2CheckDoc, 60000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) cn2CheckFresh();
+    if (!document.hidden) { cn2CheckFresh(); cn2CheckDoc(); }
   });
 
   document.getElementById('share').onclick = async () => {
