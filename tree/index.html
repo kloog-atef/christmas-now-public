@@ -68,6 +68,49 @@
     background: var(--surface); border: 1px solid var(--gold-soft); color: var(--gold);
     font-size: 16px; cursor: pointer; display: grid; place-items: center;
   }
+  /* ---------- the owner's name and photo ---------- */
+  /* A visitor can see who the tree belongs to: one circle, one name, nothing
+     else. Both come from a database function that returns only those two
+     fields, so there is no wider profile behind this card to read. */
+  #owner-btn {
+    position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-end: 14px;
+    width: 40px; height: 40px; border-radius: 50%; padding: 0; z-index: 12;
+    display: none; align-items: center; justify-content: center; overflow: hidden;
+    background: rgba(11,32,45,.85); border: 1.5px solid var(--gold-soft); cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  }
+  #owner-btn img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  #owner-initial {
+    display: grid; place-items: center; width: 100%; height: 100%;
+    font-size: 17px; font-weight: 800; color: var(--gold);
+  }
+  #owner-card {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    background: rgba(4,12,22,.55);
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  #owner-card.open { display: flex; }
+  #owner-card-box {
+    position: relative; width: min(300px, 100%); text-align: center;
+    background: linear-gradient(180deg, rgba(12,38,50,.98), rgba(8,26,36,.99));
+    border: 1px solid var(--gold-soft); border-radius: 22px; padding: 26px 22px 22px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  }
+  #card-avatar {
+    width: 96px; height: 96px; border-radius: 50%; object-fit: cover;
+    display: none; margin: 0 auto 14px; border: 2px solid var(--gold-soft);
+  }
+  #card-initial {
+    display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 14px;
+    border-radius: 50%; background: rgba(217,192,138,.14); border: 2px solid var(--gold-soft);
+    font-size: 38px; font-weight: 800; color: var(--gold);
+  }
+  #card-name { margin: 0; font-size: 19px; font-weight: 700; color: var(--text); }
+  #owner-card-close {
+    position: absolute; top: 8px; inset-inline-start: 10px; width: 34px; height: 34px;
+    border-radius: 50%; background: rgba(255,255,255,.06); border: 0;
+    color: var(--muted); font-size: 15px; cursor: pointer;
+  }
   /* ---------- scene ---------- */
   #stage { flex: 1 1 auto; display: grid; place-items: center; min-height: 0; padding: 4px 0; }
   #scene {
@@ -284,6 +327,21 @@
 <a id="getapp-corner" href="../index.html" aria-label="نزّل التطبيق"><span class="dl" aria-hidden="true">⤓</span><span>نزّل التطبيق</span></a>
 <button id="pack-btn" aria-label="تحديث">🎁 تحديث جديد</button>
 
+<!-- The owner's circle, and the card it opens. Hidden until the database says
+     there is a name or a photo to show. -->
+<button id="owner-btn" type="button" aria-label="صاحب الشجرة">
+  <img id="owner-avatar" alt="" decoding="async" />
+  <span id="owner-initial"></span>
+</button>
+<div id="owner-card" role="dialog" aria-modal="true" aria-label="صاحب الشجرة">
+  <div id="owner-card-box">
+    <button id="owner-card-close" type="button" aria-label="إغلاق">✕</button>
+    <img id="card-avatar" alt="" decoding="async" />
+    <span id="card-initial"></span>
+    <p id="card-name"></p>
+  </div>
+</div>
+
 <div id="stage">
   <div id="scene">
     <!-- Bare-apex render: the topper is drawn on top by main.js. The old tree
@@ -348,6 +406,6 @@
 
 </div>
 
-<script src="./main.js?v=40" defer></script>
+<script src="./main.js?v=41" defer></script>
 </body>
 </html>

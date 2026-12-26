@@ -355,6 +355,54 @@ function layoutFor(count, style) {
   return { h: h, points: L[1] };
 }
 
+// -------------------------------------------------------------- owner card
+// The name and the photo of whoever owns this tree, and nothing else. The row
+// comes from a database function that returns exactly those two fields for one
+// slug, so a visitor cannot read a wider profile through this card.
+async function loadOwnerCard() {
+  const btn = document.getElementById('owner-btn');
+  if (!btn) return;
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/tree_owner_card', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, headers()),
+      body: JSON.stringify({ p_slug: SLUG }),
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) return;
+    const name = String(row.display_name || '').trim();
+    const avatar = String(row.avatar_url || '').trim();
+    if (!name && !avatar) return;
+    const letter = name ? name.charAt(0).toUpperCase() : '؟';
+    const small = document.getElementById('owner-avatar');
+    const smallLetter = document.getElementById('owner-initial');
+    const big = document.getElementById('card-avatar');
+    const bigLetter = document.getElementById('card-initial');
+    if (avatar) {
+      small.src = avatar; small.style.display = 'block'; smallLetter.style.display = 'none';
+      big.src = avatar; big.style.display = 'block'; bigLetter.style.display = 'none';
+    } else {
+      small.style.display = 'none'; smallLetter.textContent = letter; smallLetter.style.display = 'grid';
+      big.style.display = 'none'; bigLetter.textContent = letter; bigLetter.style.display = 'grid';
+    }
+    document.getElementById('card-name').textContent = name;
+    btn.style.display = 'flex';
+  } catch (e) {}
+}
+
+function wireOwnerCard() {
+  const btn = document.getElementById('owner-btn');
+  const card = document.getElementById('owner-card');
+  const close = document.getElementById('owner-card-close');
+  if (!btn || !card) return;
+  btn.onclick = () => card.classList.add('open');
+  if (close) close.onclick = () => card.classList.remove('open');
+  // Tapping the dimmed area closes it; tapping inside the card does not.
+  card.onclick = (e) => { if (e.target === card) card.classList.remove('open'); };
+}
+
 // ------------------------------------------------------------------- data
 let treeRow = null;
 let decorations = [];
@@ -852,6 +900,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const mark = document.getElementById('doc-mark');
   if (mark) mark.remove();
+  wireOwnerCard();
+  loadOwnerCard();
   reportEvent('load');
   cn2CheckFresh();
   cn2CheckDoc();
