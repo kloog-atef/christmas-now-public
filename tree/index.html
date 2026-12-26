@@ -160,6 +160,9 @@
   /* Inside the app the native bottom bar sits over the WebView's last ~62px.
      A sheet's own controls must never land under it. */
   body.embed .panel { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0)); }
+  /* Removing the add button and the credit shrank this bar and the tree grew to
+     fill it. The height is kept, so the scene is sized as it was on the web. */
+  body.embed #bottom { min-height: 150px; }
   .panel h3 { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
   .orn-ring {
     width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%;
@@ -345,6 +348,6 @@
 
 </div>
 
-<script src="./main.js?v=38" defer></script>
+<script src="./main.js?v=39" defer></script>
 </body>
 </html>

@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T10:02Z';
+const DOC_V = '2026-12-26T10:22Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 38';
+const WEB_BUILD = 'web 39';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -409,10 +409,29 @@ function openSheet(deco) {
           if (now !== want) throw new Error('unchanged');
           await loadDecorations();
           openSheet(deco);
+          return;
         } catch (e) {
+          // The session behind this page may be stale. Only the app can refresh
+          // it, so ask, wait a moment, and try the write once more.
+          notifyParent({ type: 'cn2:needToken' });
+          await new Promise((r) => setTimeout(r, 1200));
+          try {
+            const res2 = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
+              method: 'PATCH',
+              headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+              body: JSON.stringify({ is_public: want }),
+            });
+            if (!res2.ok) throw new Error('patch ' + res2.status);
+            const check2 = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
+            const now2 = Array.isArray(check2) && check2[0] ? check2[0].is_public : null;
+            if (now2 !== want) throw new Error('unchanged');
+            await loadDecorations();
+            openSheet(deco);
+            return;
+          } catch (_) { /* fall through to the message */ }
           toggle.checked = !want;
           if (note) {
-            note.textContent = 'مش قادر أغيّرها دلوقتي. ده بيحصل لما الجلسة تكون قديمة: اقفل التطبيق وافتحه وجرّب تاني.';
+            note.textContent = 'مش قادر أغيّرها دلوقتي. جرّب تقفل التطبيق وتفتحه.';
             note.scrollIntoView({ block: 'nearest' });
           }
         } finally {
