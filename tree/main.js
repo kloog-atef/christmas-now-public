@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T08:52Z';
+const DOC_V = '2026-12-26T09:02Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 31';
+const WEB_BUILD = 'web 32';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -412,7 +412,10 @@ function openSheet(deco) {
           openSheet(deco);
         } catch (e) {
           toggle.checked = !want;
-          if (note) note.textContent = 'مش قادر أغيّرها دلوقتي. ده بيحصل لما الجلسة تكون قديمة: اقفل التطبيق وافتحه وجرّب تاني.';
+          if (note) {
+            note.textContent = 'مش قادر أغيّرها دلوقتي. ده بيحصل لما الجلسة تكون قديمة: اقفل التطبيق وافتحه وجرّب تاني.';
+            note.scrollIntoView({ block: 'nearest' });
+          }
         } finally {
           toggle.disabled = false;
         }
@@ -712,16 +715,18 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const addBtnEl = document.getElementById('add-btn');
   if (addBtnEl) addBtnEl.onclick = openAddForm;
-  document.querySelectorAll('[data-close]').forEach((b) => {
-    b.onclick = (event) => {
-      if (event) event.preventDefault();
-      const el = document.getElementById(b.dataset.close);
-      if (el) el.classList.remove('open');
-      // Anything waiting behind this panel is dropped, not shown: a panel that
-      // appears the instant another closes reads as "the X did nothing".
-      pendingPanel = null;
-    };
-  });
+  // Closing is delegated to the document, in the capture phase: a panel whose
+  // own handler was never bound, or was replaced, still closes. Anything waiting
+  // behind it is dropped rather than shown.
+  document.addEventListener('click', (event) => {
+    const closer = event.target && event.target.closest ? event.target.closest('[data-close]') : null;
+    if (!closer) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const el = document.getElementById(closer.dataset.close);
+    if (el) el.classList.remove('open');
+    pendingPanel = null;
+  }, true);
   document.getElementById('sheet').addEventListener('click', (e) => {
     if (e.target.id === 'sheet') e.currentTarget.classList.remove('open');
   });
