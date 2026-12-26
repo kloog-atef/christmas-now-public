@@ -109,6 +109,9 @@ function render() {
   for (const deco of decorations) {
     const slot = SLOTS.find((s) => s[0] === deco.slot);
     if (!slot) continue;
+    // Ornaments on the far side of the tree are hidden behind it, exactly as
+    // they are in the rendered scene. They still count in the total.
+    if (Math.cos(slot[3]) < 0) continue;
     const pos = project(slotToScene(slot));
     if (pos.v < -0.05 || pos.v > 1.05) continue;
     const img = document.createElement('img');
