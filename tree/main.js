@@ -388,7 +388,7 @@ function openSheet(deco) {
     sender: senderLabel(g),
     message: g.message || '',
   });
-  document.getElementById('sheet').classList.add('open');
+  if (!openPanel('sheet')) { queuePanel('sheet'); return; }
 }
 
 // ------------------------------------------------------- embed -> app channel
@@ -495,10 +495,10 @@ async function wireContentCard() {
     list.appendChild(li);
   }
   await loadServerState();
-  const openCard = () => { card.classList.add('open'); pill.classList.remove('on'); };
+  const openCard = () => { if (openPanel('pack')) pill.classList.remove('on'); else queuePanel('pack'); };
   const closeCard = () => card.classList.remove('open');
   const seen = parseInt(store.get(CONTENT_SEEN) || '0', 10);
-  if (newerContent() && seen < CONTENT_V) openCard();
+  if (newerContent() && seen < CONTENT_V) { if (!openPanel('pack')) queuePanel('pack'); else pill.classList.remove('on'); }
   else if (newerContent()) pill.classList.add('on');
 
   pill.onclick = openCard;
@@ -530,6 +530,29 @@ async function wireContentCard() {
   };
 }
 
+
+// One sheet at a time. Panels are absolutely positioned and slide over each
+// other, so anything that wants to open waits until nothing else is open.
+const PANELS = ['sheet', 'form', 'pack', 'getapp'];
+function anyPanelOpen() {
+  return PANELS.some(function (p) { const el = document.getElementById(p); return el && el.classList.contains('open'); });
+}
+function openPanel(id) {
+  const el = document.getElementById(id);
+  if (!el) return false;
+  if (anyPanelOpen()) return false;
+  el.classList.add('open');
+  return true;
+}
+let pendingPanel = null;
+function queuePanel(id) { pendingPanel = id; tryShowPending(); }
+function tryShowPending() {
+  if (!pendingPanel || anyPanelOpen()) return;
+  const id = pendingPanel;
+  pendingPanel = null;
+  openPanel(id);
+}
+
 // ------------------------------------------------------------- app offer
 // After a visitor decorates, offer the app once. Inside the app there is nothing
 // to offer, and a visitor who declined is not asked again.
@@ -538,7 +561,7 @@ function offerApp() {
   if (store.get('cn2appoffer') === 'no') return;
   const panel = document.getElementById('getapp');
   if (!panel) return;
-  setTimeout(() => panel.classList.add('open'), 700);
+  setTimeout(() => { if (!openPanel('getapp')) queuePanel('getapp'); }, 700);
 }
 
 // -------------------------------------------------------------------- boot
@@ -584,14 +607,17 @@ document.addEventListener('DOMContentLoaded', () => {
     catch (e) { btn.textContent = '…'; }
     setTimeout(() => { btn.textContent = '⇪'; }, 1600);
   };
-  document.getElementById('add-btn').onclick = () => document.getElementById('form').classList.add('open');
+  document.getElementById('add-btn').onclick = () => { if (!openPanel('form')) queuePanel('form'); };
   const later = document.getElementById('getapp-later');
   if (later) later.onclick = () => {
     store.set('cn2appoffer', 'no');
     document.getElementById('getapp').classList.remove('open');
   };
   document.querySelectorAll('[data-close]').forEach((b) => {
-    b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
+    b.onclick = () => {
+      document.getElementById(b.dataset.close).classList.remove('open');
+      setTimeout(tryShowPending, 120);
+    };
   });
   document.getElementById('sheet').addEventListener('click', (e) => {
     if (e.target.id === 'sheet') e.currentTarget.classList.remove('open');
