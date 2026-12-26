@@ -1,8 +1,8 @@
 {
-  "versionCode": 25,
-  "versionName": "2.3.1",
+  "versionCode": 27,
+  "versionName": "2.3.3",
   "url": "https://kloog-atef.github.io/christmas-now-public/downloads/ChristmasNOW_v2_arm64.apk",
-  "sha256": "9dd94bfb2cb919e71e07f525d1f33a54485a2a856d42ada782ee72a115e54992",
-  "size": 23086440,
-  "notes": "Christmas Tree 2.3.1 - update check when you open the app, and a manual check in Settings"
+  "sha256": "83fe8cad38eeebfe97f0e138ca78db1ffbfea644037882ceb6fa5d2b32aa7f4a",
+  "size": 23108438,
+  "notes": "Christmas Tree 2.3.3 - غزالة جديدة مكان القلب، شرايط على صناديق الهدايا، إرسال مجهول، تحديث أسرع"
 }
