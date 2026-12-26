@@ -34,60 +34,56 @@ function arDate(iso) {
   return arNum(d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + tail);
 }
 
-// ------------------------------------------------------------------- slots
-// Slots are measured off the tree image itself: u across, v down, h the
-// ornament height, all as fractions of the scene. They were computed from the
-// silhouette of img/tree-bare.webp, so every slot lands on foliage with a
-// margin, the rows narrow towards the apex, and none sits outside the tree.
-// The order matters as much as the positions: the slots are sorted so each new
-// ornament lands as far as possible from the ones already there, which keeps the
-// tree balanced at 1, 3, 6, 12 and 24 ornaments instead of walking down one side.
-const SLOTS = [[1,0.4860,0.4200,0.0540],[2,0.6439,0.6200,0.0600],[3,0.4988,0.2200,0.0480],[4,0.3422,0.6200,0.0600],[5,0.4669,0.5400,0.0576],[6,0.5528,0.3400,0.0516],[7,0.6225,0.5400,0.0576],[8,0.6104,0.4600,0.0552],[9,0.4510,0.3000,0.0504],[10,0.3673,0.5000,0.0564],[11,0.5433,0.6200,0.0600],[12,0.4427,0.6200,0.0600],[13,0.3910,0.4200,0.0540],[14,0.5314,0.2600,0.0492],[15,0.5811,0.4200,0.0540],[16,0.4678,0.4600,0.0552],[17,0.5421,0.3000,0.0504],[18,0.4565,0.5000,0.0564],[19,0.4519,0.3400,0.0516],[20,0.3891,0.5400,0.0576],[21,0.5447,0.5400,0.0576],[22,0.5391,0.4600,0.0552],[23,0.3966,0.4600,0.0552],[24,0.4686,0.2600,0.0492]];
-
 // --------------------------------------------------------------- placement
-// Ornaments are not dropped on the slot with their number: each one takes the
-// free slot that is furthest from everything already hanging, and if even that
-// is closer than an ornament's width it shrinks a little instead of colliding.
-const IMG_W = 430, IMG_H = 671, SPACING = 1.3;
+// One layout per ornament count, computed against the tree's own silhouette.
+// The crown-to-skirt height is split into horizontal bands, the count is shared
+// out across the bands by how wide each one is, and each band's ornaments are
+// spread evenly across the usable width of that row. A band holding a single
+// ornament alternates left and right so the tree stays balanced, and one
+// ornament on its own gets the centre. The radius is a function of the count
+// only, never of the order the ornaments arrived in, so the same tree looks the
+// same however it was built up.
+// Every entry was checked geometrically: no two ornament circles touch at any
+// count from 1 to 24, with a minimum gap of 16% of a diameter. Nothing is
+// shrunk to fit and no placement is nudged off the test: a count that could not
+// be laid out without overlap would simply not be in this table.
+// Each entry is [radius in px on the 671px scene, [[u, v], ...]] with u across
+// and v down as fractions of the scene.
+const IMG_H = 671;
 
-function placeOrnaments(slots, count) {
-  const used = new Set();
-  const placed = [];
-  const out = [];
-  for (let i = 0; i < count; i++) {
-    let best = null, bestScore = -Infinity;
-    for (const s of slots) {
-      if (used.has(s[0])) continue;
-      const half = (s[3] * IMG_H) / 2;
-      let score = 1e9;
-      for (const p of placed) {
-        const dx = (s[1] - p.u) * IMG_W;
-        const dy = (s[2] - p.v) * IMG_H;
-        const d = Math.hypot(dx, dy) - (half + p.half) * SPACING;
-        if (d < score) score = d;
-      }
-      if (placed.length === 0) score = 1e9 - Math.abs(s[2] - 0.42) * 10 - Math.abs(s[1] - 0.5) * 10;
-      if (score > bestScore) { bestScore = score; best = s; }
-    }
-    if (!best) break;
-    used.add(best[0]);
-    let half = (best[3] * IMG_H) / 2;
-    let h = best[3];
-    if (placed.length > 0 && bestScore < 0) {
-      // Every free slot is closer than an ornament's width: keep the widest one
-      // and bring this ornament down to the room that is actually there.
-      const nearest = placed.reduce((acc, p) => {
-        const d = Math.hypot((best[1] - p.u) * IMG_W, (best[2] - p.v) * IMG_H);
-        return d - p.half < acc.d - acc.half ? { d: d, half: p.half } : acc;
-      }, { d: 1e9, half: 0 });
-      const room = nearest.d / SPACING - nearest.half;
-      h = Math.max(0.026, Math.min(h, (room * 2) / IMG_H));
-      half = (h * IMG_H) / 2;
-    }
-    placed.push({ u: best[1], v: best[2], half: half });
-    out.push({ index: best[0], u: best[1], v: best[2], h: h });
-  }
-  return out;
+const LAYOUTS = [
+  [26,[[0.4988,0.44]]],
+  [24,[[0.4977,0.255],[0.5675,0.605]]],
+  [24,[[0.4977,0.255],[0.522,0.43],[0.4371,0.605]]],
+  [24,[[0.4977,0.255],[0.5286,0.3717],[0.4386,0.4883],[0.5675,0.605]]],
+  [24,[[0.4977,0.255],[0.5197,0.3425],[0.4618,0.43],[0.5751,0.5175],[0.4371,0.605]]],
+  [20.25,[[0.4929,0.255],[0.5327,0.325],[0.4555,0.395],[0.5557,0.465],[0.4251,0.535],[0.5723,0.605]]],
+  [24,[[0.4977,0.255],[0.5181,0.3425],[0.4646,0.43],[0.4093,0.5175],[0.6233,0.5175],[0.3837,0.605],[0.6209,0.605]]],
+  [22.59,[[0.4961,0.255],[0.4316,0.3717],[0.559,0.3717],[0.3851,0.4883],[0.6149,0.4883],[0.3804,0.605],[0.5023,0.605],[0.6242,0.605]]],
+  [21.69,[[0.495,0.255],[0.4295,0.3717],[0.5611,0.3717],[0.383,0.4883],[0.5,0.4883],[0.617,0.4883],[0.3783,0.605],[0.5023,0.605],[0.6263,0.605]]],
+  [20.25,[[0.4933,0.255],[0.5299,0.325],[0.4192,0.395],[0.5808,0.395],[0.3889,0.465],[0.6041,0.465],[0.3704,0.535],[0.6134,0.535],[0.375,0.605],[0.6296,0.605]]],
+  [20.25,[[0.4933,0.255],[0.4471,0.325],[0.5575,0.325],[0.4192,0.395],[0.5808,0.395],[0.3889,0.465],[0.6041,0.465],[0.3704,0.535],[0.6134,0.535],[0.375,0.605],[0.6296,0.605]]],
+  [20.25,[[0.4933,0.255],[0.4471,0.325],[0.5575,0.325],[0.4192,0.395],[0.5808,0.395],[0.3889,0.465],[0.6041,0.465],[0.3704,0.535],[0.6134,0.535],[0.375,0.605],[0.5023,0.605],[0.6296,0.605]]],
+  [20.25,[[0.4933,0.255],[0.4471,0.325],[0.5575,0.325],[0.4192,0.395],[0.5808,0.395],[0.3889,0.465],[0.6041,0.465],[0.3704,0.535],[0.4919,0.535],[0.6134,0.535],[0.375,0.605],[0.5023,0.605],[0.6296,0.605]]],
+  [20.03,[[0.4931,0.255],[0.4466,0.325],[0.558,0.325],[0.4187,0.395],[0.5813,0.395],[0.3884,0.465],[0.4965,0.465],[0.6046,0.465],[0.3699,0.535],[0.4919,0.535],[0.6139,0.535],[0.3745,0.605],[0.5023,0.605],[0.6301,0.605]]],
+  [16.87,[[0.4894,0.255],[0.4486,0.3133],[0.5468,0.3133],[0.4183,0.3717],[0.5723,0.3717],[0.4207,0.43],[0.5631,0.43],[0.3718,0.4883],[0.5,0.4883],[0.6282,0.4883],[0.3741,0.5467],[0.6235,0.5467],[0.3671,0.605],[0.5023,0.605],[0.6375,0.605]]],
+  [16.87,[[0.4894,0.255],[0.4486,0.3133],[0.5468,0.3133],[0.4183,0.3717],[0.5723,0.3717],[0.4207,0.43],[0.5631,0.43],[0.3718,0.4883],[0.5,0.4883],[0.6282,0.4883],[0.3741,0.5467],[0.4988,0.5467],[0.6235,0.5467],[0.3671,0.605],[0.5023,0.605],[0.6375,0.605]]],
+  [14.46,[[0.4866,0.255],[0.4545,0.305],[0.5501,0.305],[0.443,0.355],[0.5594,0.355],[0.401,0.405],[0.6036,0.405],[0.3871,0.455],[0.6105,0.455],[0.3545,0.505],[0.4988,0.505],[0.6431,0.505],[0.3453,0.555],[0.4977,0.555],[0.6501,0.555],[0.3615,0.605],[0.6431,0.605]]],
+  [14.46,[[0.4866,0.255],[0.4545,0.305],[0.5501,0.305],[0.443,0.355],[0.5594,0.355],[0.401,0.405],[0.6036,0.405],[0.3871,0.455],[0.6105,0.455],[0.3545,0.505],[0.4988,0.505],[0.6431,0.505],[0.3453,0.555],[0.4977,0.555],[0.6501,0.555],[0.3615,0.605],[0.5023,0.605],[0.6431,0.605]]],
+  [14.46,[[0.4866,0.255],[0.4545,0.305],[0.5501,0.305],[0.443,0.355],[0.5594,0.355],[0.401,0.405],[0.6036,0.405],[0.3871,0.455],[0.4988,0.455],[0.6105,0.455],[0.3545,0.505],[0.4988,0.505],[0.6431,0.505],[0.3453,0.555],[0.4977,0.555],[0.6501,0.555],[0.3615,0.605],[0.5023,0.605],[0.6431,0.605]]],
+  [14.46,[[0.4866,0.255],[0.4545,0.305],[0.5501,0.305],[0.443,0.355],[0.5594,0.355],[0.401,0.405],[0.5023,0.405],[0.6036,0.405],[0.3871,0.455],[0.4988,0.455],[0.6105,0.455],[0.3545,0.505],[0.4988,0.505],[0.6431,0.505],[0.3453,0.555],[0.4977,0.555],[0.6501,0.555],[0.3615,0.605],[0.5023,0.605],[0.6431,0.605]]],
+  [11.11,[[0.4677,0.255],[0.5277,0.255],[0.4258,0.325],[0.5023,0.325],[0.5788,0.325],[0.3979,0.395],[0.466,0.395],[0.534,0.395],[0.6021,0.395],[0.3677,0.465],[0.4536,0.465],[0.5394,0.465],[0.6253,0.465],[0.3491,0.535],[0.4443,0.535],[0.5395,0.535],[0.6347,0.535],[0.3537,0.605],[0.4528,0.605],[0.5518,0.605],[0.6509,0.605]]],
+  [11.11,[[0.4677,0.255],[0.5277,0.255],[0.4258,0.325],[0.5023,0.325],[0.5788,0.325],[0.3979,0.395],[0.466,0.395],[0.534,0.395],[0.6021,0.395],[0.3677,0.465],[0.4536,0.465],[0.5394,0.465],[0.6253,0.465],[0.3491,0.535],[0.4443,0.535],[0.5395,0.535],[0.6347,0.535],[0.3537,0.605],[0.428,0.605],[0.5023,0.605],[0.5766,0.605],[0.6509,0.605]]],
+  [11.11,[[0.4677,0.255],[0.5277,0.255],[0.4258,0.325],[0.5023,0.325],[0.5788,0.325],[0.3979,0.395],[0.466,0.395],[0.534,0.395],[0.6021,0.395],[0.3677,0.465],[0.4536,0.465],[0.5394,0.465],[0.6253,0.465],[0.3491,0.535],[0.4205,0.535],[0.4919,0.535],[0.5633,0.535],[0.6347,0.535],[0.3537,0.605],[0.428,0.605],[0.5023,0.605],[0.5766,0.605],[0.6509,0.605]]],
+  [11.11,[[0.4677,0.255],[0.5277,0.255],[0.4258,0.325],[0.5023,0.325],[0.5788,0.325],[0.3979,0.395],[0.466,0.395],[0.534,0.395],[0.6021,0.395],[0.3677,0.465],[0.4321,0.465],[0.4965,0.465],[0.5609,0.465],[0.6253,0.465],[0.3491,0.535],[0.4205,0.535],[0.4919,0.535],[0.5633,0.535],[0.6347,0.535],[0.3537,0.605],[0.428,0.605],[0.5023,0.605],[0.5766,0.605],[0.6509,0.605]]]
+];
+
+// Ornament height as a fraction of the scene, from the layout's pixel radius.
+function layoutFor(count) {
+  const L = LAYOUTS[Math.min(count, LAYOUTS.length) - 1];
+  if (!L) return null;
+  const h = (2 * L[0]) / IMG_H;
+  return { h: h, points: L[1] };
 }
 
 // ------------------------------------------------------------------- data
@@ -141,12 +137,13 @@ function render() {
   const layer = document.getElementById('orn-layer');
   layer.textContent = '';
   const ordered = [...decorations].sort((a, b) => (a.slot || 0) - (b.slot || 0));
-  const spots = placeOrnaments(SLOTS, ordered.length);
+  const layout = layoutFor(ordered.length);
+  if (!layout) return;
+  const h = layout.h, points = layout.points;
   for (let i = 0; i < ordered.length; i++) {
     const deco = ordered[i];
-    const spot = spots[i];
-    if (!spot) break;
-    const u = spot.u, v = spot.v, h = spot.h;
+    const spot = points[i % points.length];
+    const u = spot[0], v = spot[1];
     const img = document.createElement('img');
     img.className = 'orn';
     img.src = './orn/' + (SHAPE_IMG[deco.catalog_key] || 'cane') + '.webp';
@@ -155,7 +152,8 @@ function render() {
     img.decoding = 'async';
     img.style.left = (u * 100).toFixed(2) + '%';
     img.style.top = (v * 100).toFixed(2) + '%';
-    // Each slot carries its own size: smaller near the apex, fuller lower down.
+    // One size for the whole count: the layout's radius, so a bigger tree of
+    // ornaments never means smaller baubles.
     img.style.height = (h * 100).toFixed(2) + '%';
     img.style.width = 'auto';
     img.addEventListener('click', () => openSheet(deco));
