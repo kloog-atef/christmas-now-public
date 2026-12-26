@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T12:44Z';
+const DOC_V = '2026-12-26T12:49Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 54';
+const WEB_BUILD = 'web 55';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 24;
+const CONTENT_V = 25;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -132,6 +132,9 @@ const CHANGELOG = {
   22: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
     'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+  ],
+  25: [
+    'التلج بقى أهدى وأقل ظهور، مش بياخد الانتباه',
   ],
   24: [
     'التلج بقى على شكل ندفة ستة نجوم، أصغر شوية، وبينزل بنفس الخفة',
@@ -1113,7 +1116,7 @@ function snow() {
     flake.style.left = (Math.random() * 100).toFixed(1) + '%';
     flake.style.animationDuration = (7 + Math.random() * 7).toFixed(1) + 's';
     flake.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
-    flake.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+    flake.style.opacity = (0.12 + Math.random() * 0.26).toFixed(2);
     scene.appendChild(flake);
   }
 }
