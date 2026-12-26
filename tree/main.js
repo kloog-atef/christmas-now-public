@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T12:49Z';
+const DOC_V = '2026-12-26T18:11Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 55';
+const WEB_BUILD = 'web 56';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 25;
+const CONTENT_V = 26;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -132,6 +132,10 @@ const CHANGELOG = {
   22: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
     'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+  ],
+  26: [
+    'صاحب الشجرة يقدر يمسح أي زينة على شجرته',
+    'أي زائر يقدر يبلّغ عن زينة مسيئة',
   ],
   25: [
     'التلج بقى أهدى وأقل ظهور، مش بياخد الانتباه',
@@ -701,6 +705,59 @@ function openSheet(deco) {
   // Off is private, which is the default. The write is verified by reading the
   // row back, because PostgREST answers 204 for a PATCH that matched no row -
   // a token that has expired looks exactly like success otherwise.
+  // Owner: take it off the tree. Anyone else: report it. The delete is checked
+  // by the rows that come back, because a filtered delete that matches nothing
+  // answers without an error and would otherwise look like it worked.
+  const delBtn = document.getElementById('sheet-delete-btn');
+  const repBtn = document.getElementById('sheet-report-btn');
+  const ownerView = !!(VIEWER_SUB && treeRow && treeRow.owner_id === VIEWER_SUB);
+  if (delBtn) {
+    delBtn.style.display = ownerView ? '' : 'none';
+    delBtn.onclick = async () => {
+      delBtn.disabled = true;
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/tree_decorations?id=eq.' + encodeURIComponent(deco.id) + '&select=id', {
+          method: 'DELETE',
+          headers: { ...headers(), Prefer: 'return=representation' },
+        });
+        const rows = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(rows) || rows.length !== 1) {
+          document.getElementById('sheet-publish-note').textContent =
+            Array.isArray(rows) && rows.length === 0 ? 'الزينة دي مش موجودة أصلاً' : 'مش قادر أمسحها، جرب تاني';
+          delBtn.disabled = false;
+          return;
+        }
+        document.getElementById('sheet').classList.remove('open');
+        await loadDecorations();
+      } catch (e) {
+        document.getElementById('sheet-publish-note').textContent = 'مش قادر أمسحها، جرب تاني';
+        delBtn.disabled = false;
+      }
+    };
+  }
+  if (repBtn) {
+    repBtn.style.display = ownerView ? 'none' : '';
+    repBtn.onclick = async () => {
+      repBtn.disabled = true;
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/tree_reports', {
+          method: 'POST',
+          headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({
+            tree_id: treeRow.id,
+            decoration_id: deco.id,
+            reason: 'abuse',
+            reporter_id: VIEWER_SUB || null,
+          }),
+        });
+        document.getElementById('sheet-publish-note').textContent =
+          res.ok ? 'وصلنا البلاغ، شكراً' : 'مش قادر أبعت البلاغ دلوقتي';
+      } catch (e) {
+        document.getElementById('sheet-publish-note').textContent = 'مش قادر أبعت البلاغ دلوقتي';
+      }
+      repBtn.disabled = false;
+    };
+  }
   const row = document.getElementById('sheet-publish-row');
   const toggle = document.getElementById('sheet-publish-toggle');
   const note = document.getElementById('sheet-publish-note');
