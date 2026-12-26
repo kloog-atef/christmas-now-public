@@ -193,13 +193,25 @@
   .anon input { width: 17px; height: 17px; margin: 0; accent-color: var(--red); }
   .anon.on { color: #fff; border-color: var(--gold-soft); background: rgba(179,18,43,.55); }
   input:disabled { opacity: .45; }
-  .publish {
-    display: none; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px;
-    font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
-    background: rgba(255,255,255,.06); color: var(--muted);
-    border: 1px solid rgba(255,255,255,.14);
+  /* On/off, not a button: off is private (the default), on is visible to visitors. */
+  .publish-switch {
+    display: none; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px;
+    border-radius: 14px; background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12); cursor: pointer;
   }
-  .publish.public { background: rgba(28,74,52,.55); color: #9fd6b3; border-color: rgba(96,170,120,.45); }
+  .publish-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pswitch {
+    position: relative; flex: 0 0 auto; width: 46px; height: 26px; border-radius: 13px;
+    background: rgba(255,255,255,.18); transition: background .15s;
+  }
+  .pswitch::after {
+    content: ''; position: absolute; top: 3px; inset-inline-start: 3px;
+    width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s;
+  }
+  .publish-switch input:checked + .pswitch { background: #2f9e6a; }
+  .publish-switch input:checked + .pswitch::after { transform: translateX(-20px); }
+  .publish-switch input:disabled + .pswitch { opacity: .55; }
+  .publish-label { font-size: 13.5px; color: var(--text); }
   .err { color: #ff9a9a; font-size: 13px; margin-top: 8px; min-height: 18px; }
   /* ---------- content update card ---------- */
   .packlist { list-style: none; margin: 12px 0 0; padding: 0; }
@@ -269,7 +281,12 @@
   <div class="from" id="sheet-meta"></div>
   <div class="msg" id="sheet-msg"></div>
   <div class="reply" id="sheet-reply"></div>
-  <button class="publish" id="sheet-publish"></button>
+  <label class="publish-switch" id="sheet-publish-row">
+    <input type="checkbox" id="sheet-publish-toggle" />
+    <span class="pswitch" aria-hidden="true"></span>
+    <span class="publish-label" id="sheet-publish-label">ظاهرة للزوار</span>
+  </label>
+  <div class="err" id="sheet-publish-note"></div>
   <button class="cta" id="sheet-reply-btn">اكتب رد</button>
 </div>
 
@@ -309,6 +326,6 @@
   </div>
 </div>
 
-<script src="./main.js?v=26" defer></script>
+<script src="./main.js?v=27" defer></script>
 </body>
 </html>

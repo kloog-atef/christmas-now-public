@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T08:05Z';
+const DOC_V = '2026-12-26T08:15Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -370,38 +370,46 @@ function openSheet(deco) {
   } else {
     reply.style.display = 'none';
   }
-  // Only the tree's owner gets the publish control, and only on his own tree.
-  const publishBtn = document.getElementById('sheet-publish');
+  // Only the tree's owner gets the visibility switch, and only on his own tree.
+  // Off is private, which is the default. The write is verified by reading the
+  // row back, because PostgREST answers 204 for a PATCH that matched no row -
+  // a token that has expired looks exactly like success otherwise.
+  const row = document.getElementById('sheet-publish-row');
+  const toggle = document.getElementById('sheet-publish-toggle');
+  const note = document.getElementById('sheet-publish-note');
   const isOwner = !!(VIEWER_SUB && treeRow && treeRow.owner_id === VIEWER_SUB);
-  if (publishBtn) {
+  if (note) note.textContent = '';
+  if (row && toggle) {
     if (isOwner && !isPrivate && g.id) {
-      const shown = g.is_public === true;
-      // 'block', not '': the stylesheet sets .publish { display: none }, so
-      // clearing the inline style hides it again. That is why the control never
-      // appeared even though this branch ran.
-      publishBtn.style.display = 'block';
-      publishBtn.textContent = shown ? 'ظاهرة للزوار ✓ — اضغط تخليها خاصة' : 'خاصة — اضغط تخليها ظاهرة للزوار';
-      publishBtn.classList.toggle('public', shown);
-      publishBtn.onclick = async () => {
-        publishBtn.disabled = true;
+      row.style.display = 'flex';
+      toggle.checked = g.is_public === true;
+      toggle.disabled = false;
+      toggle.onchange = async () => {
+        const want = toggle.checked;
+        toggle.disabled = true;
+        if (note) note.textContent = '';
         try {
           const res = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
             method: 'PATCH',
             headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-            body: JSON.stringify({ is_public: !shown }),
+            body: JSON.stringify({ is_public: want }),
           });
-          if (!res.ok) throw new Error('patch');
+          if (!res.ok) throw new Error('patch ' + res.status);
+          const check = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
+          const now = Array.isArray(check) && check[0] ? check[0].is_public : null;
+          if (now !== want) throw new Error('unchanged');
           await loadDecorations();
           openSheet(deco);
         } catch (e) {
-          publishBtn.textContent = 'مش قادر أغيّرها دلوقتي، جرب تاني';
+          toggle.checked = !want;
+          if (note) note.textContent = 'مش قادر أغيّرها دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.';
         } finally {
-          publishBtn.disabled = false;
+          toggle.disabled = false;
         }
       };
     } else {
-      publishBtn.style.display = 'none';
-      publishBtn.onclick = null;
+      row.style.display = 'none';
+      toggle.onchange = null;
     }
   }
 
@@ -661,7 +669,16 @@ document.addEventListener('DOMContentLoaded', () => {
   buildChips();
   applyTreeArt();
   snow();
-  wireContentCard();
+  // The content card is an app thing. On the open web there is no card, no pill
+  // and nothing about updates; the freshness check still runs, silently.
+  if (EMBED) {
+    wireContentCard();
+  } else {
+    const pill = document.getElementById('pack-btn');
+    if (pill) pill.remove();
+    const card = document.getElementById('pack');
+    if (card) card.remove();
+  }
   cn2CheckFresh();
   cn2CheckDoc();
   // The app keeps this page alive across backgrounding, so a page loaded once
