@@ -209,6 +209,19 @@
     font-size: 14.5px; line-height: 1.6;
   }
   .packlist li::before { content: '\2713'; position: absolute; right: 10px; top: 9px; color: var(--gold-soft); }
+  /* Two equal choices: same size, same weight, neither one the "real" answer. */
+  .picks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .pick {
+    height: 50px; border-radius: 25px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+    background: rgba(255,255,255,.06); color: var(--text);
+    border: 1px solid var(--gold-soft);
+  }
+  .pick.go { background: var(--red); border-color: var(--gold-soft); color: #fff; }
+  .pick:active { background: rgba(255,255,255,.13); }
+  .pick.go:active { background: #9c0f25; }
   .later {
     width: 100%; margin-top: 8px; height: 44px; border: 0; background: none;
     color: var(--muted); font-family: inherit; font-size: 14px;
@@ -289,11 +302,13 @@
 <div class="panel" id="getapp">
   <button class="close" data-close="getapp">✕</button>
   <h3>عايز شجرة ليك انت كمان؟</h3>
-  <div class="from">نزّل التطبيق، اعمل شجرتك، وابعت اللينك لصحابك يزينوها.</div>
-  <a class="cta" id="getapp-link" href="../downloads/ChristmasNOW_v2_arm64.apk">نزّل التطبيق</a>
-  <button id="getapp-later" class="later">مش دلوقتي</button>
+  <div class="from">كمّل هنا على الويب، أو خد نظرة على التطبيق — التنزيل جوه.</div>
+  <div class="picks">
+    <button id="getapp-stay" class="pick go">ادخل الشجرة</button>
+    <a class="pick" id="getapp-link" href="../index.html">شوف التطبيق</a>
+  </div>
 </div>
 
-<script src="./main.js?v=14" defer></script>
+<script src="./main.js?v=15" defer></script>
 </body>
 </html>

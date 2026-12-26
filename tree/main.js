@@ -537,6 +537,9 @@ const PANELS = ['sheet', 'form', 'pack', 'getapp'];
 function anyPanelOpen() {
   return PANELS.some(function (p) { const el = document.getElementById(p); return el && el.classList.contains('open'); });
 }
+// The app asks this before reloading the page on resume, so a reload never
+// throws away something half-typed in an open panel.
+window.cn2AnyPanelOpen = anyPanelOpen;
 function openPanel(id) {
   const el = document.getElementById(id);
   if (!el) return false;
@@ -555,10 +558,14 @@ function tryShowPending() {
 
 // ------------------------------------------------------------- app offer
 // After a visitor decorates, offer the app once. Inside the app there is nothing
-// to offer, and a visitor who declined is not asked again.
+// to offer, and a visitor who declined for good is not asked again. The offer is
+// a choice between staying on the page and installing: staying is remembered for
+// this session only, so it stops asking without hiding the app for good.
+const APP_OFFER_SKIP = 'cn2appoffer_session';
 function offerApp() {
   if (EMBED || (window.parent && window.parent !== window)) return;
   if (store.get('cn2appoffer') === 'no') return;
+  if (store.sessionGet(APP_OFFER_SKIP) === 'yes') return;
   const panel = document.getElementById('getapp');
   if (!panel) return;
   setTimeout(() => { if (!openPanel('getapp')) queuePanel('getapp'); }, 700);
@@ -612,6 +619,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (later) later.onclick = () => {
     store.set('cn2appoffer', 'no');
     document.getElementById('getapp').classList.remove('open');
+  };
+  // Staying on the page is a real answer, not a dismissal: the offer closes and
+  // does not come back for the rest of this visit.
+  const stay = document.getElementById('getapp-stay');
+  if (stay) stay.onclick = () => {
+    store.sessionSet(APP_OFFER_SKIP, 'yes');
+    document.getElementById('getapp').classList.remove('open');
+    setTimeout(tryShowPending, 120);
   };
   document.querySelectorAll('[data-close]').forEach((b) => {
     b.onclick = () => {
