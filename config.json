@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "updated": "2026-12-26",
+  "strings": {
+    "settings.share.title": "شارك شجرتك مع صحابك",
+    "settings.share.subtitle": "أي حد معاه اللينك يقدر يزيّنها",
+    "settings.update.title": "تحقق من التحديثات",
+    "settings.update.subtitle": ""
+  },
+  "flags": {
+    "settings.share": true,
+    "settings.update": true,
+    "settings.sound": true,
+    "settings.about": true
+  },
+  "settings": ["share", "sound", "update", "about"]
+}
