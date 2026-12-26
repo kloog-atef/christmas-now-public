@@ -11,85 +11,85 @@
       "key": "orn_bauble",
       "name_ar": "كرة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_bauble.png",
-      "sha256": "692b47d22d0ed64a24300e76fc6434992ba9ac82d20359b56a9eabe211d90c91",
-      "bytes": 47117
+      "sha256": "ca46ba9b79efbeb2fd48a8a3a3d0e2bc3fd05ff5ce42e9b86966dc2a68dd528f",
+      "bytes": 138960
     },
     {
       "key": "orn_bell",
       "name_ar": "جرس",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_bell.png",
-      "sha256": "ad671aef2ca7f8a8cc32aceb6ec11feac6e5d524b2fa06510d3715827750992c",
-      "bytes": 46925
+      "sha256": "8c95d15bb8c313a2b7fcb46aae985e86f7f321a26fb629a8df54860f86d32dee",
+      "bytes": 115339
     },
     {
       "key": "orn_candy_cane",
       "name_ar": "عصاية سكر",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_candy_cane.png",
-      "sha256": "918e2ab54425fee35dcfe53b38ce403abadc289a7e4d3bcf57732b13abd6ea95",
-      "bytes": 26767
+      "sha256": "567753553b5cab553a7047f20bcd527ae3fe3c76555cbf0c6a760be3fd74b20b",
+      "bytes": 50705
     },
     {
       "key": "orn_gazelle",
       "name_ar": "غزالة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_gazelle.png",
-      "sha256": "02a9fe5ec623a2bc231c3a1568cfa74a1fb53af36fb5d3256c18d559f8f3ad2a",
-      "bytes": 49610
+      "sha256": "59c099e4861de09b68061c3b56e3805ea2c2792821eb20dd2ddd2598d98e0729",
+      "bytes": 121526
     },
     {
       "key": "orn_gift_box",
       "name_ar": "علبة هدية",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_gift_box.png",
-      "sha256": "aa3c11d412358f4dc398ad0746f9e2f1d9dc35ad4c0fa0c8756015c19197172f",
-      "bytes": 43957
+      "sha256": "9a999257d31bf84b2d6090cecd7c5c412bd840a67d8327da1ff29f67824e6ed5",
+      "bytes": 137134
     },
     {
       "key": "orn_reindeer",
       "name_ar": "رنة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_reindeer.png",
-      "sha256": "89fe94771eecc10968aec451506dfbb82ce0b36ad5bf97df4dc2d04ae9aa7514",
-      "bytes": 50456
+      "sha256": "907465f6525282ce2c1cedb6e491fe3adeb3d0970b8bdaf863f5260a696d4eac",
+      "bytes": 130432
     },
     {
       "key": "orn_snowman",
       "name_ar": "رجل تلج",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_snowman.png",
-      "sha256": "265294195bf6af3a05fb3d53cd45bf223c62589b5f23edd3db16a3d3085e418d",
-      "bytes": 39562
+      "sha256": "d3fe4752b7a71bd7a93d5ec07e886700abc9e93260d87c70a785ca140ee21cb9",
+      "bytes": 108242
     },
     {
       "key": "orn_star",
       "name_ar": "نجمة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_star.png",
-      "sha256": "156ba0ef21d4b833808a11aeed995eee2bb1ce8e8e6541ac1ad2701bb2ac22d8",
-      "bytes": 38961
+      "sha256": "dd32dfd4a0a7fcbb0b87069632d963e15c14ca14bf7291f90c1d7a677c269e73",
+      "bytes": 96631
     },
     {
       "key": "orn_santa",
       "name_ar": "بابا نويل",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_santa.png",
-      "sha256": "f3c29e6c8e23a48f25784978ed6ffe10959fbcc76329c8fc865b740387adb7ae",
-      "bytes": 49677
+      "sha256": "adb56e4a228b8e8a67a6f09ca2a0295275476a4c1a7aca4b211b9fc1eaa43995",
+      "bytes": 95639
     },
     {
       "key": "orn_sleigh",
       "name_ar": "زحليقة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_sleigh.png",
-      "sha256": "0e40eeb392550fbba58e492bca44950d12a9573100e3367da9e32c6723f379df",
-      "bytes": 64869
+      "sha256": "cbd94b88c6b524462da772896d04df99b4a3df10e6f779370622788fbb9ed165",
+      "bytes": 124494
     },
     {
       "key": "orn_house",
       "name_ar": "بيت",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_house.png",
-      "sha256": "2f4d1d679a09737f89cd26ab94311edb18a26ece942b31d71856b8fd29fd36ca",
-      "bytes": 36519
+      "sha256": "84a871e2ae3d425f4d1418f30a140529f79f8d21d3e80316032740bad19cc3c1",
+      "bytes": 147337
     },
     {
       "key": "orn_tree",
       "name_ar": "شجرة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_tree.png",
-      "sha256": "23dca35d78542aef668b7d446422851887295d5abe35c099846d4655c21127a2",
-      "bytes": 48025
+      "sha256": "9847713bc78de13595772766753ba535a7d5f996e2d83bc49042146433d1ca6e",
+      "bytes": 110104
     }
   ]
 }
