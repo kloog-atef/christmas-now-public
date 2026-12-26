@@ -76,6 +76,37 @@ const store = {
 
 const CONTENT_KEY = 'cn2content';
 const CONTENT_SEEN = 'cn2content_seen';
+// Per-user state on the server, so an applied update stays applied even when
+// the browser or WebView has cleared its storage: the card must not come back
+// for a version that is already live on this account.
+let SERVER_APPLIED = 0;
+let SERVER_DISMISSED = 0;
+async function loadServerState() {
+  if (!VIEWER_TOKEN || !VIEWER_SUB) return;
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/content_state?user_id=eq.' + encodeURIComponent(VIEWER_SUB) + '&select=applied_version,dismissed_version', { headers: headers(), cache: 'no-store' });
+    if (!res.ok) return;
+    const rows = await res.json();
+    const row = rows && rows[0];
+    if (row) {
+      SERVER_APPLIED = Number(row.applied_version) || 0;
+      SERVER_DISMISSED = Number(row.dismissed_version) || 0;
+      if (SERVER_APPLIED > appliedV()) store.set(CONTENT_KEY, SERVER_APPLIED);
+      if (SERVER_DISMISSED > parseInt(store.get(CONTENT_SEEN) || '0', 10)) store.set(CONTENT_SEEN, SERVER_DISMISSED);
+    }
+  } catch (e) {}
+}
+async function saveServerState(patch) {
+  if (!VIEWER_TOKEN || !VIEWER_SUB) return;
+  try {
+    await fetch(SUPABASE_URL + '/rest/v1/content_state?on_conflict=user_id', {
+      method: 'POST',
+      headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(Object.assign({ user_id: VIEWER_SUB, updated_at: new Date().toISOString() }, patch)),
+    });
+  } catch (e) {}
+}
+
 const appliedV = () => {
   const v = parseInt(store.get(CONTENT_KEY) || '1', 10);
   return isNaN(v) ? 1 : v;
@@ -441,7 +472,7 @@ window.cn2CheckFresh = async () => {
 // --------------------------------------------------------- content update UI
 // Shown once on open when a newer content version exists, and reachable later
 // from the pill in the header. Nothing is applied until the button is pressed.
-function wireContentCard() {
+async function wireContentCard() {
   const card = document.getElementById('pack');
   const pill = document.getElementById('pack-btn');
   if (!card) return;
@@ -454,6 +485,7 @@ function wireContentCard() {
     li.textContent = line;
     list.appendChild(li);
   }
+  await loadServerState();
   const openCard = () => { card.classList.add('open'); pill.classList.remove('on'); };
   const closeCard = () => card.classList.remove('open');
   const seen = parseInt(store.get(CONTENT_SEEN) || '0', 10);
@@ -463,6 +495,7 @@ function wireContentCard() {
   pill.onclick = openCard;
   document.getElementById('pack-later').onclick = () => {
     store.set(CONTENT_SEEN, CONTENT_V);
+    saveServerState({ dismissed_version: CONTENT_V });
     closeCard();
     if (newerContent()) pill.classList.add('on');
   };
@@ -474,6 +507,7 @@ function wireContentCard() {
     // plus a repaint. Nothing reloads and the page never goes blank.
     store.set(CONTENT_KEY, CONTENT_V);
     store.set(CONTENT_SEEN, CONTENT_V);
+    saveServerState({ applied_version: CONTENT_V, dismissed_version: CONTENT_V });
     applyTreeArt();
     buildChips();
     loadDecorations().catch(() => {});
