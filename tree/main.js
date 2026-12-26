@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T18:20Z';
+const DOC_V = '2026-12-26T18:45Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 57';
+const WEB_BUILD = 'web 58';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 27;
+const CONTENT_V = 28;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -132,6 +132,10 @@ const CHANGELOG = {
   22: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
     'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+  ],
+  28: [
+    'التلج بقى أكبر شوية',
+    'الزينة على الشجرة بقت أكبر شوية',
   ],
   27: [
     'شال زرار المشاركة المكرر اللي كان بيبان تحت زرار المشاركة بتاع التطبيق',
@@ -361,6 +365,13 @@ function arDate(iso) {
 // Each entry is [radius in px on the 671px scene, [[u, v], ...]] with u across
 // and v down as fractions of the scene.
 const IMG_H = 671;
+// Ornaments hang a touch bigger than the table was drawn for. Every radius in
+// the tables below is scaled by this one factor, so the guarantee the table
+// carries - no two ornament circles touch - holds at the new size as long as the
+// factor stays inside it: the clearance shrinks by exactly the factor. 1.10 is
+// the largest factor at which nothing touches on any of the four designs (the
+// tightest case is the tall design at 14 ornaments, still +1.9% of a diameter).
+const ORN_SCALE = 1.10;
 
 const LAYOUTS = [
   [26,[[0.4988,0.44]]],
@@ -480,7 +491,7 @@ function layoutFor(count, style) {
   const table = LAYOUTS_BY_STYLE[style] || LAYOUTS;
   const L = table[Math.min(count, table.length) - 1];
   if (!L) return null;
-  const h = (2 * L[0]) / IMG_H;
+  const h = (2 * L[0] * ORN_SCALE) / IMG_H;
   return { h: h, points: L[1] };
 }
 
