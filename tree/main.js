@@ -48,7 +48,7 @@ const CHANGELOG = {
   ],
   4: [
     'أربع أشكال زينة جديدة: بابا نويل، الزحليقة، البيت، والشجرة',
-    'الرنة وعصاية السكر اترسموا من جديد',
+    'كل أشكال الزينة القديمة اترسمت من جديد',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
