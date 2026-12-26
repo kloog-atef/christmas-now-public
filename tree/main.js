@@ -41,7 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T08:42Z';
+const DOC_V = '2026-12-26T08:52Z';
+// Shown in the footer as 'web NN' so the running document can be identified
+// with one question. Bump with every deploy that changes this file.
+const WEB_BUILD = 'web 31';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -395,14 +398,21 @@ function openSheet(deco) {
             body: JSON.stringify({ is_public: want }),
           });
           if (!res.ok) throw new Error('patch ' + res.status);
-          const check = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
-          const now = Array.isArray(check) && check[0] ? check[0].is_public : null;
+          const readBack = async () => {
+            const check = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
+            return Array.isArray(check) && check[0] ? check[0].is_public : null;
+          };
+          let now = await readBack();
+          if (now !== want) {
+            await new Promise((r) => setTimeout(r, 800));
+            now = await readBack();
+          }
           if (now !== want) throw new Error('unchanged');
           await loadDecorations();
           openSheet(deco);
         } catch (e) {
           toggle.checked = !want;
-          if (note) note.textContent = 'مش قادر أغيّرها دلوقتي. اقفل التطبيق وافتحه وجرّب تاني.';
+          if (note) note.textContent = 'مش قادر أغيّرها دلوقتي. ده بيحصل لما الجلسة تكون قديمة: اقفل التطبيق وافتحه وجرّب تاني.';
         } finally {
           toggle.disabled = false;
         }
@@ -678,7 +688,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (card) card.remove();
   }
   const mark = document.getElementById('doc-mark');
-  if (mark) mark.textContent = 'v' + DOC_V.slice(0, 10);
+  if (mark) mark.textContent = WEB_BUILD;
   cn2CheckFresh();
   cn2CheckDoc();
   // The app keeps this page alive across backgrounding, so a page loaded once
@@ -703,9 +713,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const addBtnEl = document.getElementById('add-btn');
   if (addBtnEl) addBtnEl.onclick = openAddForm;
   document.querySelectorAll('[data-close]').forEach((b) => {
-    b.onclick = () => {
-      document.getElementById(b.dataset.close).classList.remove('open');
-      setTimeout(tryShowPending, 120);
+    b.onclick = (event) => {
+      if (event) event.preventDefault();
+      const el = document.getElementById(b.dataset.close);
+      if (el) el.classList.remove('open');
+      // Anything waiting behind this panel is dropped, not shown: a panel that
+      // appears the instant another closes reads as "the X did nothing".
+      pendingPanel = null;
     };
   });
   document.getElementById('sheet').addEventListener('click', (e) => {
