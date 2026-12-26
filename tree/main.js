@@ -9,22 +9,69 @@ const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY 
 const SLUG = new URLSearchParams(location.search).get('tree') || 'qa-tree-2';
 const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 
-const CATALOG = [
+// ------------------------------------------------------------ content packs
+// Nothing new appears on the tree until the owner accepts it. A content version
+// carries the changelog he reads and the assets it turns on; the page renders
+// the version he has applied and offers the newer one as a card.
+const CONTENT_V = 2;
+const CHANGELOG = {
+  2: [
+    'غزالة جديدة مكان القلب في التزيينات',
+    'شرايط و فيونكات على كل صناديق الهدايا تحت الشجرة',
+  ],
+};
+const CONTENT_KEY = 'cn2content';
+const CONTENT_SEEN = 'cn2content_seen';
+const appliedV = () => {
+  const v = parseInt(localStorage.getItem(CONTENT_KEY) || '1', 10);
+  return isNaN(v) ? 1 : v;
+};
+const hasV2 = () => appliedV() >= CONTENT_V;
+const newerContent = () => appliedV() < CONTENT_V;
+
+const CATALOG_V1 = [
+  ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
+  ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_heart', 'قلب'],
+  ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
+];
+const CATALOG_V2 = [
   ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
   ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_gazelle', 'غزالة'],
   ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
 ];
-const SHAPE_AR = Object.fromEntries(CATALOG);
-const SHAPE_IMG = {
+const IMG_V1 = {
+  orn_candy_cane: 'cane', orn_bauble: 'bauble', orn_star: 'star', orn_snowman: 'snowman',
+  orn_bell: 'bell', orn_heart: 'heart', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
+};
+const IMG_V2 = {
   orn_candy_cane: 'cane', orn_bauble: 'bauble', orn_star: 'star', orn_snowman: 'snowman',
   orn_bell: 'bell', orn_gazelle: 'gazelle', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
 };
-// The heart ornament was replaced by the gazelle. A tree decorated before the
-// swap still has decorations carrying the old key, so the old key resolves to
-// the gazelle instead of a missing image.
+const catalog = () => (hasV2() ? CATALOG_V2 : CATALOG_V1);
+const SHAPE_AR = Object.fromEntries([...CATALOG_V1, ...CATALOG_V2]);
+const SHAPE_IMG = { ...IMG_V1, ...IMG_V2 };
+// A tree decorated before a swap keeps its decorations: the old key still
+// resolves to art instead of a missing image.
 const RETIRED = { orn_heart: 'gazelle' };
-const artFor = (key) => SHAPE_IMG[key] || RETIRED[key] || 'cane';
+const artFor = (key) => {
+  if (!hasV2() && key === 'orn_heart') return 'heart';
+  return (hasV2() ? IMG_V2 : IMG_V1)[key] || RETIRED[key] || 'cane';
+};
 const labelFor = (key) => SHAPE_AR[key] || (RETIRED[key] ? 'غزالة' : '');
+
+// The tree art itself is versioned too: the ribbons on the gift boxes only
+// appear once the newer content is applied.
+function applyTreeArt() {
+  const img = document.getElementById('tree-img');
+  if (!img) return;
+  if (hasV2()) {
+    img.src = './img/tree-bare.webp';
+    img.srcset = './img/tree-bare-1x.webp 236w, ./img/tree-bare.webp 430w';
+  } else {
+    img.src = './img/tree-bare-v1.webp';
+    img.srcset = './img/tree-bare-v1-1x.webp 236w, ./img/tree-bare-v1.webp 430w';
+  }
+}
 
 // ---------------------------------------------------------------- numerals
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -225,7 +272,7 @@ let picked = 'orn_candy_cane';
 
 function buildChips() {
   const chips = document.getElementById('chips');
-  for (const [key, label] of CATALOG) {
+  for (const [key, label] of catalog()) {
     const el = document.createElement('button');
     el.className = 'chip' + (key === picked ? ' sel' : '');
     const icon = document.createElement('img');
@@ -276,6 +323,53 @@ async function addOrnament(catalogKey, name, message, anonymous) {
 // tree image, the sprites and the layout stay exactly as they are.
 window.cn2Reload = () => loadDecorations().catch(() => {});
 
+// --------------------------------------------------------- content update UI
+// Shown once on open when a newer content version exists, and reachable later
+// from the pill in the header. Nothing is applied until the button is pressed.
+function wireContentCard() {
+  const card = document.getElementById('pack');
+  const pill = document.getElementById('pack-btn');
+  if (!card) return;
+  const list = document.getElementById('pack-list');
+  list.textContent = '';
+  for (const line of (CHANGELOG[CONTENT_V] || [])) {
+    const li = document.createElement('li');
+    li.textContent = line;
+    list.appendChild(li);
+  }
+  const openCard = () => { card.classList.add('open'); pill.classList.remove('on'); };
+  const closeCard = () => card.classList.remove('open');
+  const seen = parseInt(localStorage.getItem(CONTENT_SEEN) || '0', 10);
+  if (newerContent() && seen < CONTENT_V) openCard();
+  else if (newerContent()) pill.classList.add('on');
+
+  pill.onclick = openCard;
+  document.getElementById('pack-later').onclick = () => {
+    localStorage.setItem(CONTENT_SEEN, String(CONTENT_V));
+    closeCard();
+    if (newerContent()) pill.classList.add('on');
+  };
+  document.getElementById('pack-go').onclick = () => {
+    const btn = document.getElementById('pack-go');
+    btn.disabled = true;
+    btn.textContent = 'بيتحدّث…';
+    // Applying is local: the art is already served, so this is the pointer move
+    // plus a repaint. Nothing reloads and the page never goes blank.
+    localStorage.setItem(CONTENT_KEY, String(CONTENT_V));
+    localStorage.setItem(CONTENT_SEEN, String(CONTENT_V));
+    applyTreeArt();
+    buildChips();
+    loadDecorations().catch(() => {});
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = 'تحديث';
+      closeCard();
+      pill.classList.remove('on');
+      notifyParent({ type: 'cn2:updated', slug: SLUG, action: 'content' });
+    }, 260);
+  };
+}
+
 // -------------------------------------------------------------------- boot
 function snow() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -297,7 +391,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('share').style.display = 'none';
   }
   buildChips();
+  applyTreeArt();
   snow();
+  wireContentCard();
 
   document.getElementById('share').onclick = async () => {
     const btn = document.getElementById('share');

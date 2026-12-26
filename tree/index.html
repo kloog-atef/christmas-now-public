@@ -186,6 +186,25 @@
   .anon.on { color: #fff; border-color: var(--gold-soft); background: rgba(179,18,43,.55); }
   input:disabled { opacity: .45; }
   .err { color: #ff9a9a; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  /* ---------- content update card ---------- */
+  .packlist { list-style: none; margin: 12px 0 0; padding: 0; }
+  .packlist li {
+    position: relative; padding: 9px 26px 9px 12px; margin-bottom: 8px; border-radius: 12px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    font-size: 14.5px; line-height: 1.6;
+  }
+  .packlist li::before { content: '\2713'; position: absolute; right: 10px; top: 9px; color: var(--gold-soft); }
+  .later {
+    width: 100%; margin-top: 8px; height: 44px; border: 0; background: none;
+    color: var(--muted); font-family: inherit; font-size: 14px;
+  }
+  #pack-btn {
+    position: absolute; top: 14px; inset-inline-start: 12px; z-index: 15;
+    display: none; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+    background: var(--red); color: #fff; border: 1px solid var(--gold-soft);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+  }
+  #pack-btn.on { display: inline-flex; }
 </style>
 </head>
 <body>
@@ -194,6 +213,7 @@
   <div id="count"></div>
 </header>
 <button id="share" aria-label="شارك">⇪</button>
+<button id="pack-btn" aria-label="تحديث">🎁 تحديث جديد</button>
 
 <div id="stage">
   <div id="scene">
@@ -240,6 +260,15 @@
   <button id="send" class="cta">علّقها على الشجرة</button>
 </div>
 
-<script src="./main.js?v=5" defer></script>
+<div class="panel" id="pack">
+  <button class="close" data-close="pack">✕</button>
+  <h3>تحديث جديد</h3>
+  <div class="from" id="pack-sub">فيه إضافات جديدة جاهزة لشجرتك</div>
+  <ul class="packlist" id="pack-list"></ul>
+  <button id="pack-go" class="cta">تحديث</button>
+  <button id="pack-later" class="later">مش دلوقتي</button>
+</div>
+
+<script src="./main.js?v=6" defer></script>
 </body>
 </html>
