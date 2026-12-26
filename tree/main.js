@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T07:55Z';
+const DOC_V = '2026-12-26T08:05Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -484,7 +484,6 @@ async function addOrnament(catalogKey, name, message, anonymous) {
   }
   await loadDecorations();
   notifyParent({ type: 'cn2:updated', slug: SLUG, action: 'added' });
-  offerApp();
 }
 
 // The app asks for a refresh instead of reloading the page after it adds an
@@ -610,18 +609,23 @@ function tryShowPending() {
 }
 
 // ------------------------------------------------------------- app offer
-// After a visitor decorates, offer the app once. Inside the app there is nothing
-// to offer, and a visitor who declined for good is not asked again. The offer is
-// a choice between staying on the page and installing: staying is remembered for
-// this session only, so it stops asking without hiding the app for good.
+// The app offer comes before decorating, not after: a visitor who taps "أضف زينة"
+// sees the choice first, and continues to the form when they pick staying on the
+// page. Inside the app there is nothing to offer, and a visitor who declined for
+// good is not asked again. Staying is remembered for this session only.
 const APP_OFFER_SKIP = 'cn2appoffer_session';
-function offerApp() {
-  if (EMBED || (window.parent && window.parent !== window)) return;
-  if (store.get('cn2appoffer') === 'no') return;
-  if (store.sessionGet(APP_OFFER_SKIP) === 'yes') return;
-  const panel = document.getElementById('getapp');
-  if (!panel) return;
-  setTimeout(() => { if (!openPanel('getapp')) queuePanel('getapp'); }, 700);
+let pendingAdd = false;
+
+function shouldOfferApp() {
+  if (EMBED || (window.parent && window.parent !== window)) return false;
+  if (store.get('cn2appoffer') === 'no') return false;
+  if (store.sessionGet(APP_OFFER_SKIP) === 'yes') return false;
+  return !!document.getElementById('getapp');
+}
+
+/// Opens the form, waiting for a panel to close if one is open.
+function openAddForm() {
+  if (!openPanel('form')) queuePanel('form');
 }
 
 // -------------------------------------------------------------------- boot
@@ -680,7 +684,14 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => { btn.textContent = '⇪'; }, 1600);
   };
   const addBtnEl = document.getElementById('add-btn');
-  if (addBtnEl) addBtnEl.onclick = () => { if (!openPanel('form')) queuePanel('form'); };
+  if (addBtnEl) addBtnEl.onclick = () => {
+    if (shouldOfferApp()) {
+      pendingAdd = true;
+      if (!openPanel('getapp')) queuePanel('getapp');
+      return;
+    }
+    openAddForm();
+  };
   const later = document.getElementById('getapp-later');
   if (later) later.onclick = () => {
     store.set('cn2appoffer', 'no');
@@ -692,7 +703,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (stay) stay.onclick = () => {
     store.sessionSet(APP_OFFER_SKIP, 'yes');
     document.getElementById('getapp').classList.remove('open');
-    setTimeout(tryShowPending, 120);
+    const goOn = pendingAdd;
+    pendingAdd = false;
+    setTimeout(() => { if (goOn) openAddForm(); else tryShowPending(); }, 120);
   };
   document.querySelectorAll('[data-close]').forEach((b) => {
     b.onclick = () => {
