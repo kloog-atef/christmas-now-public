@@ -144,7 +144,11 @@ const IMG_V2 = {
   orn_santa: 'orn_santa', orn_sleigh: 'orn_sleigh', orn_house: 'orn_house',
   orn_tree: 'orn_tree',
 };
-const catalog = () => (hasV2() ? CATALOG_V2 : CATALOG_V1);
+// One catalog for everyone. The V1/V2 split existed because V1 still had the
+// heart; the heart is gone, so a visitor sees the same twelve shapes whether or
+// not they have applied the newer art. Old decorations still resolve through
+// RETIRED.
+const catalog = () => CATALOG_V2;
 const SHAPE_AR = Object.fromEntries([...CATALOG_V1, ...CATALOG_V2]);
 const SHAPE_IMG = { ...IMG_V1, ...IMG_V2 };
 // A tree decorated before a swap keeps its decorations: the old key still
