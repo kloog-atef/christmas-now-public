@@ -450,6 +450,7 @@ async function addOrnament(catalogKey, name, message, anonymous) {
   }
   await loadDecorations();
   notifyParent({ type: 'cn2:updated', slug: SLUG, action: 'added' });
+  offerApp();
 }
 
 // The app asks for a refresh instead of reloading the page after it adds an
@@ -529,6 +530,17 @@ async function wireContentCard() {
   };
 }
 
+// ------------------------------------------------------------- app offer
+// After a visitor decorates, offer the app once. Inside the app there is nothing
+// to offer, and a visitor who declined is not asked again.
+function offerApp() {
+  if (EMBED || (window.parent && window.parent !== window)) return;
+  if (store.get('cn2appoffer') === 'no') return;
+  const panel = document.getElementById('getapp');
+  if (!panel) return;
+  setTimeout(() => panel.classList.add('open'), 700);
+}
+
 // -------------------------------------------------------------------- boot
 function snow() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -573,6 +585,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => { btn.textContent = '⇪'; }, 1600);
   };
   document.getElementById('add-btn').onclick = () => document.getElementById('form').classList.add('open');
+  const later = document.getElementById('getapp-later');
+  if (later) later.onclick = () => {
+    store.set('cn2appoffer', 'no');
+    document.getElementById('getapp').classList.remove('open');
+  };
   document.querySelectorAll('[data-close]').forEach((b) => {
     b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
   });

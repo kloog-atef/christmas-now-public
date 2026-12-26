@@ -116,6 +116,10 @@
   #bottom {
     flex: 0 0 auto; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0));
   }
+  #bottom .credit {
+    margin-top: 8px; text-align: center; font-size: 11.5px; letter-spacing: .3px;
+    color: rgba(159,179,200,.62);
+  }
   #add-btn {
     width: 100%; height: 52px; border: 0; border-radius: 26px;
     background: var(--red); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700;
@@ -238,6 +242,7 @@
 
 <div id="bottom">
   <button id="add-btn">أضف زينة</button>
+  <div class="credit">Developed by Kloog Atef</div>
 </div>
 
 <div class="panel" id="sheet">
@@ -277,6 +282,14 @@
   <button id="pack-later" class="later">مش دلوقتي</button>
 </div>
 
-<script src="./main.js?v=12" defer></script>
+<div class="panel" id="getapp">
+  <button class="close" data-close="getapp">✕</button>
+  <h3>عايز شجرة ليك انت كمان؟</h3>
+  <div class="from">نزّل التطبيق، اعمل شجرتك، وابعت اللينك لصحابك يزينوها.</div>
+  <a class="cta" id="getapp-link" href="../downloads/ChristmasNOW_v2_arm64.apk">نزّل التطبيق</a>
+  <button id="getapp-later" class="later">مش دلوقتي</button>
+</div>
+
+<script src="./main.js?v=13" defer></script>
 </body>
 </html>
