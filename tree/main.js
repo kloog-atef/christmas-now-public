@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 47';
+const WEB_BUILD = 'web 48';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 17;
+const CONTENT_V = 18;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -114,6 +114,10 @@ const CHANGELOG = {
   ],
   17: [
     'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
+  ],
+  18: [
+    'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
+    'لما تدوس على إشعار زينة، بيفتحلك الزينة نفسها على الشجرة',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -536,7 +540,21 @@ async function loadDecorations() {
   );
   decorations = rows;
   render();
+  openRequestedOrnament();
   document.getElementById('count').textContent = rows.length ? arNum(rows.length) + ' زينة' : 'لسه مفيش زينة';
+}
+
+// A tapped notification names a slot: open that ornament's message once the
+// tree has loaded, instead of leaving him on a list.
+let requestedOrnOpened = false;
+function openRequestedOrnament() {
+  if (requestedOrnOpened) return;
+  const slot = new URLSearchParams(location.search).get('orn');
+  if (!slot) { requestedOrnOpened = true; return; }
+  const deco = decorations.find((d) => String(d.slot) === String(slot));
+  if (!deco) return;
+  requestedOrnOpened = true;
+  openSheet(deco);
 }
 
 function render() {
