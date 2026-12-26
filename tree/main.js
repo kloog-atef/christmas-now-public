@@ -36,7 +36,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // Nothing new appears on the tree until the owner accepts it. A content version
 // carries the changelog he reads and the assets it turns on; the page renders
 // the version he has applied and offers the newer one as a card.
-const CONTENT_V = 4;
+const CONTENT_V = 5;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',

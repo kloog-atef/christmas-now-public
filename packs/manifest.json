@@ -18,8 +18,8 @@
       "key": "orn_bell",
       "name_ar": "جرس",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_bell.png",
-      "sha256": "14bd2f8b257de390c784fa3528da95b4c0e374e4d5649eada91306410278c3b9",
-      "bytes": 44505
+      "sha256": "ad671aef2ca7f8a8cc32aceb6ec11feac6e5d524b2fa06510d3715827750992c",
+      "bytes": 46925
     },
     {
       "key": "orn_candy_cane",
@@ -46,15 +46,15 @@
       "key": "orn_reindeer",
       "name_ar": "رنة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_reindeer.png",
-      "sha256": "9abd6cbe0627051c0073fe8e1756b224b470dcdfb807ffb5b500c11aa439c8b2",
+      "sha256": "89fe94771eecc10968aec451506dfbb82ce0b36ad5bf97df4dc2d04ae9aa7514",
       "bytes": 50456
     },
     {
       "key": "orn_snowman",
       "name_ar": "رجل تلج",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_snowman.png",
-      "sha256": "04a36ae9f6dc0802eec7d386690c113d173788dbf9b9b32bd438d0aafc80d1a0",
-      "bytes": 39595
+      "sha256": "265294195bf6af3a05fb3d53cd45bf223c62589b5f23edd3db16a3d3085e418d",
+      "bytes": 39562
     },
     {
       "key": "orn_star",
@@ -67,22 +67,22 @@
       "key": "orn_santa",
       "name_ar": "بابا نويل",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_santa.png",
-      "sha256": "3fc87b7f1563e84b7175d2a3df2fd3e0e7fa47675942784023564a882dd9994d",
-      "bytes": 49775
+      "sha256": "f3c29e6c8e23a48f25784978ed6ffe10959fbcc76329c8fc865b740387adb7ae",
+      "bytes": 49677
     },
     {
       "key": "orn_sleigh",
       "name_ar": "زحليقة",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_sleigh.png",
-      "sha256": "fbad1b4ffa916d1ff88188493b6bfb22e901bbb7bac2d9e6ad9baea9c4002abf",
-      "bytes": 66619
+      "sha256": "0e40eeb392550fbba58e492bca44950d12a9573100e3367da9e32c6723f379df",
+      "bytes": 64869
     },
     {
       "key": "orn_house",
       "name_ar": "بيت",
       "url": "https://kloog-atef.github.io/christmas-now-public/packs/4/orn_house.png",
-      "sha256": "f777ab1ac930b18f9dfee1508058636783062c5741faf7d7e5737eff0568dc4c",
-      "bytes": 36545
+      "sha256": "2f4d1d679a09737f89cd26ab94311edb18a26ece942b31d71856b8fd29fd36ca",
+      "bytes": 36519
     },
     {
       "key": "orn_tree",
