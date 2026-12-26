@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T09:22Z';
+const DOC_V = '2026-12-26T09:32Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 34';
+const WEB_BUILD = 'web 35';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -613,6 +613,22 @@ async function cn2CheckDoc() {
   } catch (e) {}
 }
 
+
+// ---------------------------------------------------------------- telemetry
+// Which document is this? Reported to the server, not printed on screen: one
+// row per load, plus one row per tap on a sheet control, so a control that does
+// not respond can be traced to whether the tap even arrived.
+function reportEvent(kind, detail) {
+  try {
+    fetch(SUPABASE_URL + '/rest/v1/page_events', {
+      method: 'POST',
+      headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify([{ slug: SLUG, doc_version: WEB_BUILD, embed: !!EMBED, kind, detail: detail || null }]),
+      keepalive: true,
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 // One sheet at a time. Panels are absolutely positioned and slide over each
 // other, so anything that wants to open waits until nothing else is open.
 const PANELS = ['sheet', 'form', 'pack'];
@@ -672,14 +688,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (addBtn) addBtn.remove();
     const corner = document.getElementById('getapp-corner');
     if (corner) corner.remove();
-    // The credit is for the open web. The marker stays: it is how a running
-    // document gets identified with one question.
+    // Nothing but the tree inside the app: no credit, no marker.
     const credit = document.querySelector('#bottom .credit');
-    if (credit) {
-      const mark = document.getElementById('doc-mark');
-      credit.textContent = '';
-      if (mark) credit.appendChild(mark);
-    }
+    if (credit) credit.remove();
     const form = document.getElementById('form');
     if (form) form.remove();
     const bottom = document.getElementById('bottom');
@@ -699,7 +710,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (card) card.remove();
   }
   const mark = document.getElementById('doc-mark');
-  if (mark) mark.textContent = WEB_BUILD;
+  if (mark) mark.remove();
+  reportEvent('load');
   cn2CheckFresh();
   cn2CheckDoc();
   // The app keeps this page alive across backgrounding, so a page loaded once
@@ -741,6 +753,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // Closing is delegated to the document, in the capture phase: a panel whose
   // own handler was never bound, or was replaced, still closes. Anything waiting
   // behind it is dropped rather than shown.
+  // Record what actually reaches a sheet control, before anything decides what to
+  // do with it. This is the only way to tell a swallowed tap from a dead handler.
+  document.addEventListener('pointerdown', (event) => {
+    const t = event.target;
+    if (!t || !t.closest || !t.closest('#sheet')) return;
+    const info = { tag: t.tagName, id: t.id || '', cls: String(t.className || ''), x: Math.round(event.clientX), y: Math.round(event.clientY), vw: innerWidth, vh: innerHeight };
+    reportEvent('sheet-tap', info);
+  }, true);
+
   document.addEventListener('click', (event) => {
     const closer = event.target && event.target.closest ? event.target.closest('[data-close]') : null;
     if (!closer) return;
