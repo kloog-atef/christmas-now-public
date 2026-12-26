@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T08:22Z';
+const DOC_V = '2026-12-26T08:32Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -599,7 +599,7 @@ async function cn2CheckDoc() {
 
 // One sheet at a time. Panels are absolutely positioned and slide over each
 // other, so anything that wants to open waits until nothing else is open.
-const PANELS = ['sheet', 'form', 'pack', 'getapp'];
+const PANELS = ['sheet', 'form', 'pack'];
 function anyPanelOpen() {
   return PANELS.some(function (p) { const el = document.getElementById(p); return el && el.classList.contains('open'); });
 }
@@ -623,20 +623,6 @@ function tryShowPending() {
 }
 
 // ------------------------------------------------------------- app offer
-// The app offer comes before decorating, not after: a visitor who taps "أضف زينة"
-// sees the choice first, and continues to the form when they pick staying on the
-// page. Inside the app there is nothing to offer, and a visitor who declined for
-// good is not asked again. Staying is remembered for this session only.
-const APP_OFFER_SKIP = 'cn2appoffer_session';
-let pendingAdd = false;
-
-function shouldOfferApp() {
-  if (EMBED || (window.parent && window.parent !== window)) return false;
-  if (store.get('cn2appoffer') === 'no') return false;
-  if (store.sessionGet(APP_OFFER_SKIP) === 'yes') return false;
-  return !!document.getElementById('getapp');
-}
-
 /// Opens the form, waiting for a panel to close if one is open.
 function openAddForm() {
   if (!openPanel('form')) queuePanel('form');
@@ -667,6 +653,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // form it opens goes with it.
     const addBtn = document.getElementById('add-btn');
     if (addBtn) addBtn.remove();
+    const corner = document.getElementById('getapp-corner');
+    if (corner) corner.remove();
     const form = document.getElementById('form');
     if (form) form.remove();
     const bottom = document.getElementById('bottom');
@@ -707,29 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => { btn.textContent = '⇪'; }, 1600);
   };
   const addBtnEl = document.getElementById('add-btn');
-  if (addBtnEl) addBtnEl.onclick = () => {
-    if (shouldOfferApp()) {
-      pendingAdd = true;
-      if (!openPanel('getapp')) queuePanel('getapp');
-      return;
-    }
-    openAddForm();
-  };
-  const later = document.getElementById('getapp-later');
-  if (later) later.onclick = () => {
-    store.set('cn2appoffer', 'no');
-    document.getElementById('getapp').classList.remove('open');
-  };
-  // Staying on the page is a real answer, not a dismissal: the offer closes and
-  // does not come back for the rest of this visit.
-  const stay = document.getElementById('getapp-stay');
-  if (stay) stay.onclick = () => {
-    store.sessionSet(APP_OFFER_SKIP, 'yes');
-    document.getElementById('getapp').classList.remove('open');
-    const goOn = pendingAdd;
-    pendingAdd = false;
-    setTimeout(() => { if (goOn) openAddForm(); else tryShowPending(); }, 120);
-  };
+  if (addBtnEl) addBtnEl.onclick = openAddForm;
   document.querySelectorAll('[data-close]').forEach((b) => {
     b.onclick = () => {
       document.getElementById(b.dataset.close).classList.remove('open');

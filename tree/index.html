@@ -42,6 +42,15 @@
     font-size: 12.5px; font-weight: 600; color: var(--gold);
     background: var(--surface); border: 1px solid var(--gold-soft); border-radius: 999px;
   }
+  /* One entry point for the app, in the corner opposite the share control:
+     always visible from the first paint, never over the tree or the header. */
+  #getapp-corner {
+    position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-end: 14px;
+    height: 34px; padding: 0 12px; border-radius: 999px; z-index: 12;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--gold-soft); color: var(--gold);
+    font-family: inherit; font-size: 12.5px; font-weight: 600; text-decoration: none;
+  }
   #share {
     position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-start: 14px;
     width: 38px; height: 38px; border-radius: 50%;
@@ -253,6 +262,7 @@
   <div id="count"></div>
 </header>
 <button id="share" aria-label="شارك">⇪</button>
+<a id="getapp-corner" href="../index.html" aria-label="نزّل التطبيق">⤓ التطبيق</a>
 <button id="pack-btn" aria-label="تحديث">🎁 تحديث جديد</button>
 
 <div id="stage">
@@ -316,16 +326,9 @@
   <button id="pack-later" class="later">مش دلوقتي</button>
 </div>
 
-<div class="panel" id="getapp">
-  <button class="close" data-close="getapp">✕</button>
-  <h3>عايز شجرة ليك انت كمان؟</h3>
-  <div class="from">كمّل هنا على الويب، أو خد نظرة على التطبيق. التنزيل جوه.</div>
-  <div class="picks">
-    <button id="getapp-stay" class="pick go">ادخل الشجرة</button>
-    <a class="pick" id="getapp-link" href="../index.html">شوف التطبيق</a>
-  </div>
+
 </div>
 
-<script src="./main.js?v=28" defer></script>
+<script src="./main.js?v=29" defer></script>
 </body>
 </html>
