@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T08:15Z';
+const DOC_V = '2026-12-26T08:22Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -539,8 +539,14 @@ async function wireContentCard() {
   const openCard = () => { if (openPanel('pack')) pill.classList.remove('on'); else queuePanel('pack'); };
   const closeCard = () => card.classList.remove('open');
   const seen = parseInt(store.get(CONTENT_SEEN) || '0', 10);
-  if (newerContent() && seen < CONTENT_V) { if (!openPanel('pack')) queuePanel('pack'); else pill.classList.remove('on'); }
-  else if (newerContent()) pill.classList.add('on');
+  // The card opens by itself only when nothing else is on screen. If a sheet is
+  // open, the pill is the way in: a card that pops up the moment a sheet closes
+  // reads as the sheet refusing to close.
+  if (newerContent() && seen < CONTENT_V && !anyPanelOpen()) {
+    if (!openPanel('pack')) queuePanel('pack'); else pill.classList.remove('on');
+  } else if (newerContent()) {
+    pill.classList.add('on');
+  }
 
   pill.onclick = openCard;
   document.getElementById('pack-later').onclick = () => {
