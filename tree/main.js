@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T08:32Z';
+const DOC_V = '2026-12-26T08:42Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -589,8 +589,12 @@ async function cn2CheckDoc() {
     const doc = await res.json();
     const live = doc && doc.docVersion;
     if (!live || live === DOC_V) return;
-    if (store.sessionGet('cn2docreload') === String(live)) return;
-    store.sessionSet('cn2docreload', String(live));
+    // Reload straight away, even with a sheet open: a stale document is worse
+    // than a lost draft, because it shows controls that no longer work. The only
+    // guard is a 20-second floor, so a deploy caught mid-rollout cannot loop.
+    const last = parseInt(store.sessionGet('cn2docreloadat') || '0', 10);
+    if (Date.now() - last < 20000) return;
+    store.sessionSet('cn2docreloadat', String(Date.now()));
     const url = new URL(location.href);
     url.searchParams.set('v', Date.now());
     location.replace(url.toString());
@@ -673,6 +677,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const card = document.getElementById('pack');
     if (card) card.remove();
   }
+  const mark = document.getElementById('doc-mark');
+  if (mark) mark.textContent = 'v' + DOC_V.slice(0, 10);
   cn2CheckFresh();
   cn2CheckDoc();
   // The app keeps this page alive across backgrounding, so a page loaded once
