@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 49';
+const WEB_BUILD = 'web 50';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 19;
+const CONTENT_V = 20;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -122,6 +122,9 @@ const CHANGELOG = {
   19: [
     'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
     'لما تدوس على إشعار زينة، بيفتحلك الزينة نفسها على الشجرة',
+  ],
+  20: [
+    'التلج بقى كريستالات زي الألماظ',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
