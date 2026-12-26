@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.christmasnow.christmas_now",
+    "sha256_cert_fingerprints": ["28:B5:6A:98:0E:CE:78:2F:8A:7D:0F:71:5A:93:E1:9C:93:1F:48:0D:38:68:92:8B:FE:3B:CC:CA:94:AA:BB:6B"]
+  }
+}]
