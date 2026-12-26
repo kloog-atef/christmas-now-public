@@ -47,7 +47,7 @@ const DOC_V = '2026-12-26T10:37Z';
 const WEB_BUILD = 'web 40';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 8;
+const CONTENT_V = 9;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -69,6 +69,12 @@ const CHANGELOG = {
     'أربع أشكال للشجرة، تختار منها اللي يعجبك',
     'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
     'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
+  ],
+  9: [
+    'أربع أشكال للشجرة، تختار منها اللي يعجبك',
+    'أي زينة من الزينة تقدر تكون فوق الشجرة، مش النجمة بس',
+    'اسمك وصورتك على شجرتك، وكارت صغير فيه الاسم والصورة لأي حد يفتحها',
+    'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -578,7 +584,7 @@ function openSheet(deco) {
           // The session behind this page may be stale. Only the app can refresh
           // it, so ask, wait a moment, and try the write once more.
           notifyParent({ type: 'cn2:needToken' });
-          await new Promise((r) => setTimeout(r, 1200));
+          await new Promise((r) => setTimeout(r, 2000));
           try {
             const res2 = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
               method: 'PATCH',
