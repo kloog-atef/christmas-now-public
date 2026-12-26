@@ -41,7 +41,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T07:45Z';
+const DOC_V = '2026-12-26T07:55Z';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -376,7 +376,10 @@ function openSheet(deco) {
   if (publishBtn) {
     if (isOwner && !isPrivate && g.id) {
       const shown = g.is_public === true;
-      publishBtn.style.display = '';
+      // 'block', not '': the stylesheet sets .publish { display: none }, so
+      // clearing the inline style hides it again. That is why the control never
+      // appeared even though this branch ran.
+      publishBtn.style.display = 'block';
       publishBtn.textContent = shown ? 'ظاهرة للزوار ✓ — اضغط تخليها خاصة' : 'خاصة — اضغط تخليها ظاهرة للزوار';
       publishBtn.classList.toggle('public', shown);
       publishBtn.onclick = async () => {
