@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 48';
+const WEB_BUILD = 'web 49';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 18;
+const CONTENT_V = 19;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -116,6 +116,10 @@ const CHANGELOG = {
     'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
   ],
   18: [
+    'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
+    'لما تدوس على إشعار زينة، بيفتحلك الزينة نفسها على الشجرة',
+  ],
+  19: [
     'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
     'لما تدوس على إشعار زينة، بيفتحلك الزينة نفسها على الشجرة',
   ],
@@ -554,6 +558,10 @@ function openRequestedOrnament() {
   const deco = decorations.find((d) => String(d.slot) === String(slot));
   if (!deco) return;
   requestedOrnOpened = true;
+  // The ornament the notification named comes before anything else on screen:
+  // an update card that happens to be open must not swallow it.
+  const card = document.getElementById('pack');
+  if (card) card.classList.remove('open');
   openSheet(deco);
 }
 
@@ -907,7 +915,8 @@ async function wireContentCard() {
   // The card opens by itself only when nothing else is on screen. If a sheet is
   // open, the pill is the way in: a card that pops up the moment a sheet closes
   // reads as the sheet refusing to close.
-  if (newerContent() && seen < CONTENT_V && !anyPanelOpen()) {
+  const wantsOrnament = !!new URLSearchParams(location.search).get('orn');
+  if (newerContent() && seen < CONTENT_V && !anyPanelOpen() && !wantsOrnament) {
     if (!openPanel('pack')) queuePanel('pack'); else pill.classList.remove('on');
   } else if (newerContent()) {
     pill.classList.add('on');
