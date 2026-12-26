@@ -34,46 +34,12 @@ function arDate(iso) {
   return arNum(d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + tail);
 }
 
-// ------------------------------------------------------------- projection
-// The slots live in the database. These are the same numbers, and the same
-// camera the approved render used, so an ornament lands where it did before.
-const SLOTS = [[1,1.185,0.879,0.0],[2,1.185,0.879,1.0472],[3,1.185,0.879,2.0944],[4,1.185,0.879,3.1416],[5,1.185,0.879,4.1888],[6,1.185,0.879,5.236],[7,1.738,0.723,0.5236],[8,1.738,0.723,1.5708],[9,1.738,0.723,2.618],[10,1.738,0.723,3.6652],[11,1.738,0.723,4.7124],[12,1.738,0.723,5.7596],[13,2.291,0.56,1.0472],[14,2.291,0.56,2.0944],[15,2.291,0.56,3.1416],[16,2.291,0.56,4.1888],[17,2.291,0.56,5.236],[18,2.291,0.56,6.2832],[19,2.844,0.39,1.5708],[20,2.844,0.39,2.618],[21,2.844,0.39,3.6652],[22,2.844,0.39,4.7124],[23,2.844,0.39,5.7596],[24,2.844,0.39,6.8068]];
-const TSCALE = 4.30 / 3.95;
-const REF_W = 430, REF_H = 932, FOV = 32 * Math.PI / 180;
-const CROP_TOP = 149 / 932, CROP_H = 671 / 932;
-
-const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
-const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
-const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
-const norm = (a) => { const l = Math.hypot(a.x, a.y, a.z) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; };
-
-function camera() {
-  const aspect = REF_W / REF_H;
-  const zByWidth = 2.35 / (Math.tan(16 * Math.PI / 180) * aspect);
-  const zByHeight = 3.25 / Math.tan(16 * Math.PI / 180);
-  return { pos: { x: 0, y: 2.05, z: Math.max(zByWidth, zByHeight) }, target: { x: 0, y: 1.95, z: 0 }, aspect };
-}
-
-function slotToScene(slot) {
-  const [, y, radius, angle] = slot;
-  const rad = radius + 0.26;
-  return { x: Math.sin(angle) * rad * TSCALE, y: y * TSCALE, z: Math.cos(angle) * rad * TSCALE };
-}
-
-function project(world) {
-  const cam = camera();
-  const f = norm(sub(cam.target, cam.pos));
-  const right = norm(cross(f, { x: 0, y: 1, z: 0 }));
-  const up = cross(right, f);
-  const d = sub(world, cam.pos);
-  const zc = dot(d, f), xc = dot(d, right), yc = dot(d, up);
-  const t = Math.tan(FOV / 2);
-  const sx = (xc / zc) / (t * cam.aspect);
-  const sy = (yc / zc) / t;
-  const u = (sx + 1) / 2;                 // 0..1 across the reference viewport
-  const v = (1 - sy) / 2;                 // 0..1 down the reference viewport
-  return { u, v: (v * REF_H / 932 - CROP_TOP) / CROP_H };
-}
+// ------------------------------------------------------------------- slots
+// Slots are measured off the tree image itself: u across, v down, h the
+// ornament height, all as fractions of the scene. They were computed from the
+// silhouette of img/tree-bare.webp, so every slot lands on foliage with a
+// margin, the rows narrow towards the apex, and none sits outside the tree.
+const SLOTS = [[1,0.4686,0.2600,0.0492],[2,0.5314,0.2600,0.0492],[3,0.3966,0.4600,0.0552],[4,0.4678,0.4600,0.0552],[5,0.5391,0.4600,0.0552],[6,0.6104,0.4600,0.0552],[7,0.4519,0.3400,0.0516],[8,0.5528,0.3400,0.0516],[9,0.3891,0.5400,0.0576],[10,0.4669,0.5400,0.0576],[11,0.5447,0.5400,0.0576],[12,0.6225,0.5400,0.0576],[13,0.4988,0.2200,0.0480],[14,0.3910,0.4200,0.0540],[15,0.4860,0.4200,0.0540],[16,0.5811,0.4200,0.0540],[17,0.3422,0.6200,0.0600],[18,0.4427,0.6200,0.0600],[19,0.5433,0.6200,0.0600],[20,0.6439,0.6200,0.0600],[21,0.4510,0.3000,0.0504],[22,0.5421,0.3000,0.0504],[23,0.3673,0.5000,0.0564],[24,0.4565,0.5000,0.0564]];
 
 // ------------------------------------------------------------------- data
 let treeRow = null;
@@ -128,22 +94,18 @@ function render() {
   for (const deco of decorations) {
     const slot = SLOTS.find((s) => s[0] === deco.slot);
     if (!slot) continue;
-    // Ornaments on the far side of the tree are hidden behind it, exactly as
-    // they are in the rendered scene. They still count in the total.
-    if (Math.cos(slot[3]) < 0) continue;
-    const pos = project(slotToScene(slot));
-    if (pos.v < -0.05 || pos.v > 1.05) continue;
+    const [, u, v, h] = slot;
     const img = document.createElement('img');
     img.className = 'orn';
     img.src = './orn/' + (SHAPE_IMG[deco.catalog_key] || 'cane') + '.webp';
     img.alt = SHAPE_AR[deco.catalog_key] || '';
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.style.left = (pos.u * 100).toFixed(2) + '%';
-    img.style.top = (pos.v * 100).toFixed(2) + '%';
-    // ornaments further round the tree read slightly smaller
-    const depth = 0.82 + 0.28 * (Math.cos(slot[3]) * 0.5 + 0.5);
-    img.style.width = (12 * depth).toFixed(1) + '%';
+    img.style.left = (u * 100).toFixed(2) + '%';
+    img.style.top = (v * 100).toFixed(2) + '%';
+    // Each slot carries its own size: smaller near the apex, fuller lower down.
+    img.style.height = (h * 100).toFixed(2) + '%';
+    img.style.width = 'auto';
     img.addEventListener('click', () => openSheet(deco));
     layer.appendChild(img);
   }
