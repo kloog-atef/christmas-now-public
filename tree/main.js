@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 44';
+const WEB_BUILD = 'web 45';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 14;
+const CONTENT_V = 15;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -105,6 +105,9 @@ const CHANGELOG = {
   14: [
     'الزينة اللي مش متاحة مش هتظهر في القائمة، ولو حصلت مشكلة الرسالة هتقول السبب',
     'مفتاح إظهار الرسالة بيطلب جلسة جديدة من التطبيق وقت الضغط نفسه، ومش بيقفل لوحده من غير سبب',
+  ],
+  15: [
+    'مفتاح إظهار الرسالة بقى التطبيق نفسه هو اللي بيكتبه، فمش بيتأثر بتوكن قديم',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -611,8 +614,21 @@ function openSheet(deco) {
         // Every attempt leaves a record: which way he wanted it, whether the page
         // had a token at all, the status of each try and what the row said after.
         // One tap in the app then tells us exactly where it stopped.
-        const trace = { want: want, hasToken: !!VIEWER_TOKEN, owner: isOwner, first: null, retry: null, ok: false };
+        const trace = { want: want, hasToken: !!VIEWER_TOKEN, owner: isOwner, embed: !!EMBED, first: null, retry: null, ok: false };
         try {
+          if (EMBED) {
+            const res = await publishViaApp(g.id, want);
+            trace.app = res;
+            if (!res || !res.ok) {
+              trace.first = res ? ('app ' + (res.note || 'failed')) : 'app timeout';
+              throw new Error('app');
+            }
+            trace.ok = true;
+            reportEvent('switch', JSON.stringify(trace));
+            await loadDecorations();
+            openSheet(deco);
+            return;
+          }
           if (!VIEWER_TOKEN || tokenExpiresWithin(VIEWER_TOKEN, 120)) {
             trace.asked = await askForToken(3000);
             trace.fresh = !!VIEWER_TOKEN && !tokenExpiresWithin(VIEWER_TOKEN, 120);
@@ -695,6 +711,22 @@ function openSheet(deco) {
 }
 
 // ------------------------------------------------------- embed -> app channel
+// In the app, the publish switch is the app's job. The page asks and waits for
+// the answer; it never holds a token, so a stale one cannot break it.
+let publishWaiter = null;
+window.cn2PublishResult = (id, want, ok, note) => {
+  if (publishWaiter) { const w = publishWaiter; publishWaiter = null; w({ id: id, want: want, ok: !!ok, note: note || '' }); }
+};
+function publishViaApp(greetingId, want) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (v) => { if (!settled) { settled = true; publishWaiter = null; resolve(v); } };
+    publishWaiter = finish;
+    notifyParent({ type: 'cn2:setPublic', greetingId: greetingId, want: want });
+    setTimeout(() => finish(null), 10000);
+  });
+}
+
 // The page cannot refresh a Supabase session by itself, so it asks the app at
 // the moment it needs one instead of hoping a token was pushed at the right
 // time. Waiting for the token to CHANGE is the point: a push of the same stale
