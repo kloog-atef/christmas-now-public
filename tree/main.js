@@ -6,6 +6,20 @@
 const SUPABASE_URL = 'https://myttczwkjpooulukhipx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_WzB0NGwplR34pMQf5DwCFQ_gv9fIjiM';
 const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+
+// The app hands the page the signed-in user's access token, so the database
+// sees the real viewer: the tree's owner can read every greeting on his tree,
+// everyone else only the ones he published.
+let VIEWER_TOKEN = '';
+function headers() {
+  return VIEWER_TOKEN
+    ? { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + VIEWER_TOKEN }
+    : HEADERS;
+}
+window.cn2SetToken = (token) => {
+  VIEWER_TOKEN = typeof token === 'string' ? token : '';
+  loadDecorations().catch(() => {});
+};
 const SLUG = new URLSearchParams(location.search).get('tree') || 'qa-tree-2';
 const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 
@@ -149,7 +163,7 @@ let treeRow = null;
 let decorations = [];
 
 async function getJSON(url) {
-  const res = await fetch(url, { headers: HEADERS });
+  const res = await fetch(url, { headers: headers() });
   if (!res.ok) throw new Error('http_' + res.status);
   return res.json();
 }
@@ -184,7 +198,7 @@ async function loadTree() {
 async function loadDecorations() {
   const rows = await getJSON(
     SUPABASE_URL + '/rest/v1/tree_decorations?tree_id=eq.' + treeRow.id +
-    '&select=id,slot,catalog_key,tree_greetings(sender_name,is_anonymous,message,owner_reply,created_at)&order=slot'
+    '&select=id,slot,catalog_key,tree_greetings(sender_name,is_anonymous,is_public,message,owner_reply,created_at)&order=slot'
   );
   decorations = rows;
   render();
@@ -240,7 +254,9 @@ function openSheet(deco) {
   document.getElementById('sheet-msg').textContent = isPrivate
     ? 'الرسالة دي لصاحب الشجرة بس'
     : (g.message || '');
-  document.getElementById('sheet-meta').textContent = [labelFor(deco.catalog_key), arDate(g.created_at)].filter(Boolean).join(' · ');
+  const visibility = !isPrivate && g.is_public === false ? 'خاصة' : '';
+  document.getElementById('sheet-meta').textContent =
+    [labelFor(deco.catalog_key), arDate(g.created_at), visibility].filter(Boolean).join(' · ');
   document.getElementById('sheet-img').src = './orn/' + artFor(deco.catalog_key) + '.webp';
   const reply = document.getElementById('sheet-reply');
   if (g.owner_reply) {
@@ -303,7 +319,7 @@ function buildChips() {
 
 async function addOrnament(catalogKey, name, message, anonymous) {
   const slotRes = await fetch(SUPABASE_URL + '/rest/v1/rpc/first_free_slot', {
-    method: 'POST', headers: { ...HEADERS, 'Content-Type': 'application/json' },
+    method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_slug: SLUG }),
   });
   if (!slotRes.ok) throw new Error('slot');
@@ -312,7 +328,7 @@ async function addOrnament(catalogKey, name, message, anonymous) {
   let visitor = localStorage.getItem('visitor');
   if (!visitor) { visitor = Math.random().toString(36).slice(2); localStorage.setItem('visitor', visitor); }
   const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/add_decoration', {
-    method: 'POST', headers: { ...HEADERS, 'Content-Type': 'application/json' },
+    method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
       p_slug: SLUG, p_catalog_key: catalogKey, p_slot: slot,
       p_sender_name: anonymous ? '' : name, p_message: message,
