@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 50';
+const WEB_BUILD = 'web 51';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 20;
+const CONTENT_V = 21;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -126,6 +126,9 @@ const CHANGELOG = {
   20: [
     'التلج بقى كريستالات زي الألماظ',
   ],
+  21: [
+    'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
+  ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
 // so nothing else in the app reads as changed.
@@ -177,14 +180,26 @@ async function loadServerState() {
   } catch (e) {}
 }
 async function saveServerState(patch) {
-  if (!VIEWER_TOKEN || !VIEWER_SUB) return;
+  if (!VIEWER_TOKEN || !VIEWER_SUB) return false;
   try {
-    await fetch(SUPABASE_URL + '/rest/v1/content_state?on_conflict=user_id', {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/content_state?on_conflict=user_id', {
       method: 'POST',
-      headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
       body: JSON.stringify(Object.assign({ user_id: VIEWER_SUB, updated_at: new Date().toISOString() }, patch)),
     });
-  } catch (e) {}
+    if (!res.ok) { reportEvent('state_write', 'http ' + res.status); return false; }
+    // One row for this user is the only success; an empty list means the write
+    // landed nowhere and the caller must not treat it as saved.
+    const rows = await res.json().catch(() => null);
+    if (!Array.isArray(rows) || rows.length !== 1) {
+      reportEvent('state_write', 'rows ' + (Array.isArray(rows) ? rows.length : 'none'));
+      return false;
+    }
+    return true;
+  } catch (e) {
+    reportEvent('state_write', String(e && e.message ? e.message : e));
+    return false;
+  }
 }
 
 const appliedV = () => {
@@ -675,20 +690,18 @@ function openSheet(deco) {
           }
           const res = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
             method: 'PATCH',
-            headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=representation' },
             body: JSON.stringify({ is_public: want }),
           });
           if (!res.ok) { trace.first = 'patch ' + res.status; throw new Error('patch ' + res.status); }
-          const readBack = async () => {
-            const check = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
-            return Array.isArray(check) && check[0] ? check[0].is_public : null;
-          };
-          let now = await readBack();
-          if (now !== want) {
-            await new Promise((r) => setTimeout(r, 800));
-            now = await readBack();
+          // The rows that come back are the proof. A filtered write that matched
+          // nothing answers without an error, so exactly one changed row saying
+          // what we asked for is the only thing counted as success.
+          const changed = await res.json().catch(() => null);
+          if (!Array.isArray(changed) || changed.length !== 1 || changed[0].is_public !== want) {
+            trace.first = Array.isArray(changed) && changed.length === 0 ? 'no_row' : 'readback ' + JSON.stringify(changed);
+            throw new Error('unchanged');
           }
-          if (now !== want) { trace.first = 'readback ' + String(now); throw new Error('unchanged'); }
           trace.ok = true;
           reportEvent('switch', JSON.stringify(trace));
           await loadDecorations();
@@ -703,13 +716,15 @@ function openSheet(deco) {
           try {
             const res2 = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
               method: 'PATCH',
-              headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+              headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=representation' },
               body: JSON.stringify({ is_public: want }),
             });
             if (!res2.ok) { trace.retry = 'patch ' + res2.status; throw new Error('patch ' + res2.status); }
-            const check2 = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
-            const now2 = Array.isArray(check2) && check2[0] ? check2[0].is_public : null;
-            if (now2 !== want) { trace.retry = 'readback ' + String(now2); throw new Error('unchanged'); }
+            const changed2 = await res2.json().catch(() => null);
+            if (!Array.isArray(changed2) || changed2.length !== 1 || changed2[0].is_public !== want) {
+              trace.retry = Array.isArray(changed2) && changed2.length === 0 ? 'no_row' : 'readback ' + JSON.stringify(changed2);
+              throw new Error('unchanged');
+            }
             trace.ok = true;
             reportEvent('switch', JSON.stringify(trace));
             await loadDecorations();
