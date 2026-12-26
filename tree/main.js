@@ -16,10 +16,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const CONTENT_V = 2;
 const CHANGELOG = {
   2: [
-    'غزالة جديدة مكان القلب في التزيينات',
-    'شرايط و فيونكات على كل صناديق الهدايا تحت الشجرة',
+    'غزالة جديدة مكان القلب',
+    'شرايط وفيونكات على صناديق الهدايا',
   ],
 };
+// The lead line he asked for: it says the update is only the ornament shapes,
+// so nothing else in the app reads as changed.
+const CHANGELOG_LEAD = 'حدّثنا أشكال الزينة بس';
 const CONTENT_KEY = 'cn2content';
 const CONTENT_SEEN = 'cn2content_seen';
 const appliedV = () => {
@@ -183,7 +186,7 @@ async function loadDecorations() {
   );
   decorations = rows;
   render();
-  document.getElementById('count').textContent = rows.length ? arNum(rows.length) + ' تزيينة' : 'لسه مفيش تزيينات';
+  document.getElementById('count').textContent = rows.length ? arNum(rows.length) + ' زينة' : 'لسه مفيش زينة';
 }
 
 function render() {
@@ -330,6 +333,8 @@ function wireContentCard() {
   const card = document.getElementById('pack');
   const pill = document.getElementById('pack-btn');
   if (!card) return;
+  const sub = document.getElementById('pack-sub');
+  if (sub) sub.textContent = CHANGELOG_LEAD;
   const list = document.getElementById('pack-list');
   list.textContent = '';
   for (const line of (CHANGELOG[CONTENT_V] || [])) {
