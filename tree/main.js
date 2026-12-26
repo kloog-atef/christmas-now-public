@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 42';
+const WEB_BUILD = 'web 44';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 12;
+const CONTENT_V = 14;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -97,6 +97,14 @@ const CHANGELOG = {
     'مفتاح إظهار الرسالة بقى يشتغل من أول مرة',
     'الشجرة في التطبيق بقت تعرض الزينة كلها صح',
     'الزينة اللي مش متاحة مش هتظهر في القائمة، ولو حصلت مشكلة الرسالة هتقول السبب',
+  ],
+  13: [
+    'الزينة اللي مش متاحة مش هتظهر في القائمة، ولو حصلت مشكلة الرسالة هتقول السبب',
+    'مفتاح إظهار الرسالة بقى بيسجّل اللي حصل عشان نعرف يوقف فين',
+  ],
+  14: [
+    'الزينة اللي مش متاحة مش هتظهر في القائمة، ولو حصلت مشكلة الرسالة هتقول السبب',
+    'مفتاح إظهار الرسالة بيطلب جلسة جديدة من التطبيق وقت الضغط نفسه، ومش بيقفل لوحده من غير سبب',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -594,18 +602,27 @@ function openSheet(deco) {
   if (row && toggle) {
     if (isOwner && !isPrivate && g.id) {
       row.style.display = 'flex';
+      reportEvent('switch-shown', JSON.stringify({ hasToken: !!VIEWER_TOKEN, isPublic: g.is_public === true }));
       toggle.checked = g.is_public === true;
       toggle.disabled = false;
       row.onapply = async (want) => {
         toggle.disabled = true;
         if (note) note.textContent = '';
+        // Every attempt leaves a record: which way he wanted it, whether the page
+        // had a token at all, the status of each try and what the row said after.
+        // One tap in the app then tells us exactly where it stopped.
+        const trace = { want: want, hasToken: !!VIEWER_TOKEN, owner: isOwner, first: null, retry: null, ok: false };
         try {
+          if (!VIEWER_TOKEN || tokenExpiresWithin(VIEWER_TOKEN, 120)) {
+            trace.asked = await askForToken(3000);
+            trace.fresh = !!VIEWER_TOKEN && !tokenExpiresWithin(VIEWER_TOKEN, 120);
+          }
           const res = await fetch(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id), {
             method: 'PATCH',
             headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
             body: JSON.stringify({ is_public: want }),
           });
-          if (!res.ok) throw new Error('patch ' + res.status);
+          if (!res.ok) { trace.first = 'patch ' + res.status; throw new Error('patch ' + res.status); }
           const readBack = async () => {
             const check = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
             return Array.isArray(check) && check[0] ? check[0].is_public : null;
@@ -615,11 +632,14 @@ function openSheet(deco) {
             await new Promise((r) => setTimeout(r, 800));
             now = await readBack();
           }
-          if (now !== want) throw new Error('unchanged');
+          if (now !== want) { trace.first = 'readback ' + String(now); throw new Error('unchanged'); }
+          trace.ok = true;
+          reportEvent('switch', JSON.stringify(trace));
           await loadDecorations();
           openSheet(deco);
           return;
         } catch (e) {
+          if (!trace.first) trace.first = String(e && e.message ? e.message : e);
           // The session behind this page may be stale. Only the app can refresh
           // it, so ask, wait a moment, and try the write once more.
           notifyParent({ type: 'cn2:needToken' });
@@ -630,17 +650,25 @@ function openSheet(deco) {
               headers: { ...headers(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
               body: JSON.stringify({ is_public: want }),
             });
-            if (!res2.ok) throw new Error('patch ' + res2.status);
+            if (!res2.ok) { trace.retry = 'patch ' + res2.status; throw new Error('patch ' + res2.status); }
             const check2 = await getJSON(SUPABASE_URL + '/rest/v1/tree_greetings?id=eq.' + encodeURIComponent(g.id) + '&select=is_public');
             const now2 = Array.isArray(check2) && check2[0] ? check2[0].is_public : null;
-            if (now2 !== want) throw new Error('unchanged');
+            if (now2 !== want) { trace.retry = 'readback ' + String(now2); throw new Error('unchanged'); }
+            trace.ok = true;
+            reportEvent('switch', JSON.stringify(trace));
             await loadDecorations();
             openSheet(deco);
             return;
-          } catch (_) { /* fall through to the message */ }
+          } catch (e2) {
+            if (!trace.retry) trace.retry = String(e2 && e2.message ? e2.message : e2);
+            reportEvent('switch', JSON.stringify(trace));
+            /* fall through to the message */
+          }
           toggle.checked = !want;
           if (note) {
-            note.textContent = 'مش قادر أغيّرها دلوقتي. جرّب تقفل التطبيق وتفتحه.';
+            note.textContent = (!VIEWER_TOKEN || tokenExpiresWithin(VIEWER_TOKEN, 0))
+              ? 'جلستك في التطبيق انتهت. اقفل التطبيق وافتحه وجرب تاني.'
+              : 'مش قادر أغيّرها دلوقتي. جرّب تقفل التطبيق وتفتحه.';
             note.scrollIntoView({ block: 'nearest' });
           }
         } finally {
@@ -667,6 +695,32 @@ function openSheet(deco) {
 }
 
 // ------------------------------------------------------- embed -> app channel
+// The page cannot refresh a Supabase session by itself, so it asks the app at
+// the moment it needs one instead of hoping a token was pushed at the right
+// time. Waiting for the token to CHANGE is the point: a push of the same stale
+// token is not a refresh.
+function tokenExpiresWithin(token, seconds) {
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(decodeURIComponent(escape(atob(payload))));
+    if (!claims || !claims.exp) return false;
+    return claims.exp * 1000 - Date.now() < seconds * 1000;
+  } catch (e) {
+    return true;
+  }
+}
+
+async function askForToken(waitMs) {
+  const before = VIEWER_TOKEN;
+  notifyParent({ type: 'cn2:needToken' });
+  const deadline = Date.now() + waitMs;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 150));
+    if (VIEWER_TOKEN && VIEWER_TOKEN !== before) return true;
+  }
+  return false;
+}
+
 function notifyParent(payload) {
   try {
     if (window.Cn2Channel && window.Cn2Channel.postMessage) window.Cn2Channel.postMessage(JSON.stringify(payload));
