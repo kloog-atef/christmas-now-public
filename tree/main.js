@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T19:12Z';
+const DOC_V = '2026-12-26T19:25Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 61';
+const WEB_BUILD = 'web 62';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 29;
+const CONTENT_V = 30;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -132,6 +132,11 @@ const CHANGELOG = {
   22: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
     'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+  ],
+  30: [
+    'النافذة بتتقفل كويس بعد مسح الزينة',
+    'زرار «اكتب رد» بقى لصاحب الشجرة بس',
+    'الاسم وشكل الشجرة بيتحدّثوا لما ترجع للتطبيق من الخلفية',
   ],
   29: [
     'زرار مسح الزينة بقى يشتغل مع كل زينة، مش مرة واحدة بس',
@@ -765,8 +770,11 @@ function openSheet(deco) {
         const rows = await res.json().catch(() => null);
         if (!res.ok || !Array.isArray(rows) || rows.length !== 1) {
           if (note) {
+            // Zero rows back does not mean the ornament never existed: it can
+            // mean this request was not allowed to delete it. Say what happened,
+            // not why it might have happened.
             note.textContent = Array.isArray(rows) && rows.length === 0
-              ? 'الزينة دي مش موجودة أصلاً'
+              ? 'الزينة دي ماتمسحتش'
               : 'مش قادر أمسحها، جرب تاني';
           }
           delYes.disabled = false;
@@ -780,6 +788,9 @@ function openSheet(deco) {
         // WebView, which reads as a delete that did nothing.
         closePanel('sheet');
         await loadDecorations();
+        // The app keeps its own count and list. Without this it shows the
+        // ornament that was just deleted until something else refreshes it.
+        notifyParent({ type: 'cn2:updated', slug: SLUG, action: 'deleted' });
       } catch (e) {
         if (note) note.textContent = 'مش قادر أمسحها، جرب تاني';
         delYes.disabled = false;
@@ -916,7 +927,9 @@ function openSheet(deco) {
 
   const replyBtn = document.getElementById('sheet-reply-btn');
   const embedded = EMBED || (window.parent && window.parent !== window);
-  replyBtn.style.display = embedded && !isPrivate ? '' : 'none';
+  // A reply is the owner's, and only on a greeting he has published. Visitors
+  // see the published message; they do not get the reply control.
+  replyBtn.style.display = (embedded && isOwner && !isPrivate) ? '' : 'none';
   replyBtn.onclick = () => notifyParent({
     type: 'cn2:reply',
     decorationId: deco.id || null,
@@ -1050,7 +1063,11 @@ async function addOrnament(catalogKey, name, message, anonymous) {
 // The app asks for a refresh instead of reloading the page after it adds an
 // ornament itself: the page refetches the decorations and re-renders, and the
 // tree image, the sprites and the layout stay exactly as they are.
-window.cn2Reload = () => loadDecorations().catch(() => {});
+// The app calls this when it comes back to the foreground. It used to refresh
+// only the ornaments, so a name or a design changed on another device never
+// arrived. loadTree() re-reads the tree row and the ornaments, and leaves the
+// countdown ticker and any open sheet alone.
+window.cn2Reload = () => loadTree().catch(() => {});
 
 // GitHub Pages serves this page with cache-control: max-age=600, and an Android
 // WebView will happily reuse it, so a device can sit on an old copy of the page
