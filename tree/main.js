@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T09:12Z';
+const DOC_V = '2026-12-26T09:22Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 33';
+const WEB_BUILD = 'web 34';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 7;
@@ -387,8 +387,7 @@ function openSheet(deco) {
       row.style.display = 'flex';
       toggle.checked = g.is_public === true;
       toggle.disabled = false;
-      toggle.onchange = async () => {
-        const want = toggle.checked;
+      row.onapply = async (want) => {
         toggle.disabled = true;
         if (note) note.textContent = '';
         try {
@@ -422,7 +421,7 @@ function openSheet(deco) {
       };
     } else {
       row.style.display = 'none';
-      toggle.onchange = null;
+      row.onapply = null;
     }
   }
 
@@ -673,6 +672,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (addBtn) addBtn.remove();
     const corner = document.getElementById('getapp-corner');
     if (corner) corner.remove();
+    // The credit is for the open web. The marker stays: it is how a running
+    // document gets identified with one question.
+    const credit = document.querySelector('#bottom .credit');
+    if (credit) {
+      const mark = document.getElementById('doc-mark');
+      credit.textContent = '';
+      if (mark) credit.appendChild(mark);
+    }
     const form = document.getElementById('form');
     if (form) form.remove();
     const bottom = document.getElementById('bottom');
@@ -716,6 +723,21 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const addBtnEl = document.getElementById('add-btn');
   if (addBtnEl) addBtnEl.onclick = openAddForm;
+  // The visibility switch is driven from its row, in the capture phase. The
+  // input's own change event is not relied on: a tap that the WebView delivers
+  // to the label but not to the input would otherwise leave the control dead.
+  document.addEventListener('click', (event) => {
+    const row = event.target && event.target.closest ? event.target.closest('#sheet-publish-row') : null;
+    if (!row) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const tg = document.getElementById('sheet-publish-toggle');
+    if (!tg || tg.disabled) return;
+    const want = !tg.checked;
+    tg.checked = want;
+    if (typeof row.onapply === 'function') row.onapply(want);
+  }, true);
+
   // Closing is delegated to the document, in the capture phase: a panel whose
   // own handler was never bound, or was replaced, still closes. Anything waiting
   // behind it is dropped rather than shown.
