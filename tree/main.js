@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T11:07Z';
+const DOC_V = '2026-12-26T12:01Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 51';
+const WEB_BUILD = 'web 52';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 21;
+const CONTENT_V = 22;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -128,6 +128,10 @@ const CHANGELOG = {
   ],
   21: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
+  ],
+  22: [
+    'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
+    'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -293,6 +297,14 @@ function applyTreeArt() {
   img.src = './img/' + src + '.webp';
   img.srcset = './img/' + small + '.webp 236w, ./img/' + src + '.webp 430w';
   img.dataset.style = style;
+  // If a design's own art is missing, fall back to the bare fir instead of
+  // leaving an empty canvas behind the loading cover.
+  img.onerror = () => {
+    if (img.dataset.fallback === '1') return;
+    img.dataset.fallback = '1';
+    img.removeAttribute('srcset');
+    img.src = './img/tree-bare.webp';
+  };
   // How far to nudge the canvas so the tree sits centred in the app view. The
   // numbers come from each design's own silhouette: its foliage runs from the
   // top of the canvas to about 79% of it, so the visible tree sits high.
@@ -537,14 +549,42 @@ function applyTopper(topperKey) {
   img.alt = '';
 }
 
+// Waits for the design image itself, not only for its row: the ornaments are
+// placed against that design's own silhouette, so revealing on the row alone
+// would show ornaments hanging in the air before their tree.
+function treeArtReady() {
+  const img = document.getElementById('tree-img');
+  if (!img || !img.getAttribute('src')) return Promise.resolve();
+  if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => resolve();
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+    setTimeout(done, 4000);
+  });
+}
+
+function revealTree() {
+  const cover = document.getElementById('tree-loading');
+  if (!cover) return;
+  cover.classList.add('done');
+  setTimeout(() => { if (cover.parentNode) cover.remove(); }, 400);
+}
+
 async function loadTree() {
   const rows = await getJSON(SUPABASE_URL + '/rest/v1/christmas_trees?slug=eq.' + encodeURIComponent(SLUG) + '&select=id,slug,title,topper,owner_id,tree_style');
   treeRow = rows[0];
-  if (!treeRow) { document.getElementById('title').textContent = 'الشجرة مش موجودة'; return; }
+  if (!treeRow) {
+    document.getElementById('title').textContent = 'الشجرة مش موجودة';
+    revealTree();
+    return;
+  }
   document.getElementById('title').textContent = treeRow.title || 'شجرة';
   applyTreeArt();
   applyTopper(treeRow.topper);
   await loadDecorations();
+  await treeArtReady();
+  revealTree();
 }
 
 async function loadDecorations() {
@@ -1103,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // The tree itself comes first: the wiring below belongs to the add form, and
   // in the app view that form is gone. Loading last meant a missing form element
   // took the ornaments down with it.
-  loadTree().catch(() => { document.getElementById('count').textContent = 'مش قادر أوصل للسيرفر'; });
+  loadTree().catch(() => { document.getElementById('count').textContent = 'مش قادر أوصل للسيرفر'; revealTree(); });
   // The content card is an app thing. On the open web there is no card, no pill
   // and nothing about updates; the freshness check still runs, silently.
   if (EMBED) {

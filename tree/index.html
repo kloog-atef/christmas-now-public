@@ -128,6 +128,23 @@
     -webkit-user-select: none; user-select: none; pointer-events: none;
   }
   #orn-layer { position: absolute; inset: 0; }
+  /* The tree art is not in the markup: the design comes from the database, and a
+     hardcoded source painted the fir for a moment before the real design
+     arrived. This cover holds the canvas until the design and its ornaments are
+     both ready, so nothing is drawn and then replaced. */
+  #tree-loading {
+    position: absolute; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 45%, rgba(6, 26, 20, .55), rgba(6, 26, 20, .94));
+    transition: opacity .25s ease;
+  }
+  #tree-loading.done { opacity: 0; pointer-events: none; }
+  #tree-loading .dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(233, 196, 106, .22); border-top-color: #e9c46a;
+    animation: tree-spin .9s linear infinite;
+  }
+  @keyframes tree-spin { to { transform: rotate(360deg); } }
   /* The topper sits on the apex branch, in proportion with the ornaments. */
   #topper-img {
     position: absolute;
@@ -363,13 +380,13 @@
   <div id="scene">
     <!-- Bare-apex render: the topper is drawn on top by main.js. The old tree
          image stays in the repo and loads if this one is ever missing. -->
-    <img id="tree-img" src="./img/tree-bare.webp"
-         srcset="./img/tree-bare-1x.webp 236w, ./img/tree-bare.webp 430w"
-         sizes="(max-width: 430px) 100vw, 430px"
-         alt="" decoding="async" fetchpriority="high"
-         onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./img/tree.webp';" />
+    <!-- No src on purpose: the design is read from the database, and a
+         hardcoded one paints the wrong tree first. The cover below hides the
+         canvas until the real design and its ornaments are ready. -->
+    <img id="tree-img" alt="" decoding="async" fetchpriority="high" />
     <div id="orn-layer"></div>
     <img id="topper-img" alt="" decoding="async" />
+    <div id="tree-loading" aria-hidden="true"><span class="dot"></span></div>
   </div>
 </div>
 
@@ -423,6 +440,6 @@
 
 </div>
 
-<script src="./main.js?v=55" defer></script>
+<script src="./main.js?v=57" defer></script>
 </body>
 </html>
