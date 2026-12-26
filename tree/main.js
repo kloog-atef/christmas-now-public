@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T19:05Z';
+const DOC_V = '2026-12-26T19:12Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 60';
+const WEB_BUILD = 'web 61';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 29;
@@ -774,7 +774,11 @@ function openSheet(deco) {
           return;
         }
         if (delBox) delBox.hidden = true;
-        document.getElementById('sheet').classList.remove('open');
+        // One close path, not two. closePanel also takes the panel out of
+        // layout once it has slid away; a bare classList.remove('open') depends
+        // on the compositor repainting and can leave the sheet on screen in a
+        // WebView, which reads as a delete that did nothing.
+        closePanel('sheet');
         await loadDecorations();
       } catch (e) {
         if (note) note.textContent = 'مش قادر أمسحها، جرب تاني';
@@ -1372,7 +1376,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.disabled = true;
     try {
       await addOrnament(picked, name, message, anonymous);
-      document.getElementById('form').classList.remove('open');
+      closePanel('form');
       document.getElementById('message').value = '';
       anonBox.checked = false;
       anonBox.onchange();
