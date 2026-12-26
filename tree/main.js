@@ -41,10 +41,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T18:55Z';
+const DOC_V = '2026-12-26T19:05Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 59';
+const WEB_BUILD = 'web 60';
 const DOC_VERSION_URL = '../doc-version.json';
 
 const CONTENT_V = 29;
@@ -1342,9 +1342,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   // "إرسال مجهول" waives the name: the field is cleared and locked, and the
   // ornament is stored with the anonymous flag instead of a name.
+  // In the app view this whole form has been removed from the document, because
+  // the owner cannot decorate his own tree from inside the app. Every element
+  // here is therefore optional: an unguarded first line threw on every app load
+  // and left a red exception in the console that looked like a broken page.
   const anonBox = document.getElementById('anon');
   const anonWrap = document.getElementById('anon-wrap');
   const nameInput = document.getElementById('name');
+  const sendBtn = document.getElementById('send');
+  if (!anonBox || !anonWrap || !nameInput || !sendBtn) return;
   anonBox.onchange = () => {
     const on = anonBox.checked;
     anonWrap.classList.toggle('on', on);
@@ -1354,7 +1360,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('err').textContent = '';
   };
 
-  document.getElementById('send').onclick = async () => {
+  sendBtn.onclick = async () => {
     const anonymous = anonBox.checked;
     const name = anonymous ? '' : nameInput.value.trim();
     const message = document.getElementById('message').value.trim();
