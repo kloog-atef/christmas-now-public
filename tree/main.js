@@ -41,13 +41,13 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // a tab keeps its document for as long as the process lives: without this, a
 // deploy that changes the markup (a new control on a sheet, for instance) is
 // invisible until something else reloads the page.
-const DOC_V = '2026-12-26T12:01Z';
+const DOC_V = '2026-12-26T12:11Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 52';
+const WEB_BUILD = 'web 53';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 22;
+const CONTENT_V = 23;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -132,6 +132,12 @@ const CHANGELOG = {
   22: [
     'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
     'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+  ],
+  23: [
+    'لو التعديل ماوصلش للسيرفر، الصفحة هتقولك إنه مانجحش بدل ما يبان إنه اتحفظ',
+    'الشجرة بقت تظهر مرة واحدة بعد ما تصميمها وزينتها يجهزوا، مفيش شكل افتراضي بيعدي الأول',
+    'الرسايل اللي انت ناشرها بقت تظهر للزوار',
+    'زرار إظهار الرسالة بقى مايقفلش بعد الحفظ',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -588,14 +594,11 @@ async function loadTree() {
 }
 
 async function loadDecorations() {
-  // Two paths, deliberately. Only the tree's owner asks for the greeting text;
-  // a visitor's request never mentions it, so the field cannot come back at all
-  // rather than coming back null. The row-level policy still guards the owner's
-  // request, but a privacy feature should not rest on one layer alone.
-  const isOwner = !!(VIEWER_SUB && treeRow && treeRow.owner_id === VIEWER_SUB);
-  const select = isOwner
-    ? 'id,slot,catalog_key,tree_greetings(id,sender_name,is_anonymous,is_public,message,owner_reply,created_at)'
-    : 'id,slot,catalog_key';
+  // Visitors ask for the greeting too. The SELECT policy on tree_greetings
+  // decides what comes back: the owner sees every greeting on his own tree, and
+  // everyone else sees only the rows the owner published. Asking for the field
+  // is not the same as being allowed to read it.
+  const select = 'id,slot,catalog_key,tree_greetings(id,sender_name,is_anonymous,is_public,message,owner_reply,created_at)';
   const rows = await getJSON(
     SUPABASE_URL + '/rest/v1/tree_decorations?tree_id=eq.' + treeRow.id +
     '&select=' + select + '&order=slot'
@@ -721,7 +724,9 @@ function openSheet(deco) {
             trace.ok = true;
             reportEvent('switch', JSON.stringify(trace));
             await loadDecorations();
-            openSheet(deco);
+            // Re-open on the row as it is now, not the copy from before the
+            // write: the old copy still says what the switch used to be.
+            openSheet(decorations.find((d) => d.id === deco.id) || deco);
             return;
           }
           if (!VIEWER_TOKEN || tokenExpiresWithin(VIEWER_TOKEN, 120)) {
@@ -768,7 +773,9 @@ function openSheet(deco) {
             trace.ok = true;
             reportEvent('switch', JSON.stringify(trace));
             await loadDecorations();
-            openSheet(deco);
+            // Re-open on the row as it is now, not the copy from before the
+            // write: the old copy still says what the switch used to be.
+            openSheet(decorations.find((d) => d.id === deco.id) || deco);
             return;
           } catch (e2) {
             if (!trace.retry) trace.retry = String(e2 && e2.message ? e2.message : e2);
