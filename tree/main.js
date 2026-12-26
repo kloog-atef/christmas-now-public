@@ -750,7 +750,7 @@ function openSheet(deco) {
           trace.ok = true;
           reportEvent('switch', JSON.stringify(trace));
           await loadDecorations();
-          openSheet(deco);
+          openSheet(decorations.find((d) => d.id === deco.id) || deco);
           return;
         } catch (e) {
           if (!trace.first) trace.first = String(e && e.message ? e.message : e);
