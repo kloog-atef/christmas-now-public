@@ -1,8 +1,8 @@
 {
-  "versionCode": 24,
-  "versionName": "2.3.0",
+  "versionCode": 25,
+  "versionName": "2.3.1",
   "url": "https://kloog-atef.github.io/christmas-now-public/downloads/ChristmasNOW_v2_arm64.apk",
-  "sha256": "3ba21ec5c213e3f2f2e58cb15914c6a1290f0af9815160ad9e3e7101f90263b5",
-  "size": 23086204,
-  "notes": "Christmas Tree 2.3.0 - in-app updater and music volume"
+  "sha256": "9dd94bfb2cb919e71e07f525d1f33a54485a2a856d42ada782ee72a115e54992",
+  "size": 23086440,
+  "notes": "Christmas Tree 2.3.1 - update check when you open the app, and a manual check in Settings"
 }
