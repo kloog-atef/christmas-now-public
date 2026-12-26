@@ -36,23 +36,27 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // Nothing new appears on the tree until the owner accepts it. A content version
 // carries the changelog he reads and the assets it turns on; the page renders
 // the version he has applied and offers the newer one as a card.
-const CONTENT_V = 2;
+const CONTENT_V = 3;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
     'شرايط وفيونكات على صناديق الهدايا',
   ],
+  3: [
+    'بقى في زرار في كل رسالة عند صاحب الشجرة: تخليها ظاهرة للزوار أو تفضل خاصة',
+    'الرسايل خاصة بشكل افتراضي، ومحدش يشوفها غير لما صاحب الشجرة يظهرها بنفسه',
+  ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
 // so nothing else in the app reads as changed.
-const CHANGELOG_LEAD = 'حدّثنا أشكال الزينة بس';
+const CHANGELOG_LEAD = 'بقى فيك تتحكم في كل رسالة لوحدها';
 const CONTENT_KEY = 'cn2content';
 const CONTENT_SEEN = 'cn2content_seen';
 const appliedV = () => {
   const v = parseInt(localStorage.getItem(CONTENT_KEY) || '1', 10);
   return isNaN(v) ? 1 : v;
 };
-const hasV2 = () => appliedV() >= CONTENT_V;
+const hasV2 = () => appliedV() >= 2;
 const newerContent = () => appliedV() < CONTENT_V;
 
 const CATALOG_V1 = [
