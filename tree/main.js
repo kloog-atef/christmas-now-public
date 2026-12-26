@@ -58,7 +58,9 @@ const SHAPE_IMG = { ...IMG_V1, ...IMG_V2 };
 const RETIRED = { orn_heart: 'gazelle' };
 const artFor = (key) => {
   if (!hasV2() && key === 'orn_heart') return 'heart';
-  return (hasV2() ? IMG_V2 : IMG_V1)[key] || RETIRED[key] || 'cane';
+  // A decoration already hung keeps its own art even for a visitor who has not
+  // applied the newer content: it must never change shape under them.
+  return (hasV2() ? IMG_V2 : IMG_V1)[key] || SHAPE_IMG[key] || RETIRED[key] || 'cane';
 };
 const labelFor = (key) => SHAPE_AR[key] || (RETIRED[key] ? 'غزالة' : '');
 
