@@ -36,7 +36,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // Nothing new appears on the tree until the owner accepts it. A content version
 // carries the changelog he reads and the assets it turns on; the page renders
 // the version he has applied and offers the newer one as a card.
-const CONTENT_V = 6;
+const CONTENT_V = 7;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -49,6 +49,10 @@ const CHANGELOG = {
   4: [
     'أربع أشكال زينة جديدة: بابا نويل، الزحليقة، البيت، والشجرة',
     'كل أشكال الزينة القديمة اترسمت من جديد',
+  ],
+  7: [
+    'قائمة الزينة بقت مرة واحدة لكل شكل، مش متكررة',
+    'القلب اتشال من القائمة نهائي',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -120,7 +124,7 @@ const newerContent = () => appliedV() < CONTENT_V;
 
 const CATALOG_V1 = [
   ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
-  ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_heart', 'قلب'],
+  ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_gazelle', 'غزالة'],
   ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
 ];
 const CATALOG_V2 = [
@@ -414,7 +418,14 @@ let picked = 'orn_candy_cane';
 
 function buildChips() {
   const chips = document.getElementById('chips');
+  // Rebuilt, never appended to: this runs again after a content update is
+  // applied, and appending is what put every ornament in the list twice.
+  chips.replaceChildren();
+  const seen = new Set();
   for (const [key, label] of catalog()) {
+    // One entry per key, whatever the catalog does later.
+    if (seen.has(key)) continue;
+    seen.add(key);
     const el = document.createElement('button');
     el.className = 'chip' + (key === picked ? ' sel' : '');
     const icon = document.createElement('img');
