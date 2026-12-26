@@ -205,9 +205,19 @@
   /* Inside the app the native bottom bar sits over the WebView's last ~62px.
      A sheet's own controls must never land under it. */
   body.embed .panel { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0)); }
-  /* Removing the add button and the credit shrank this bar and the tree grew to
-     fill it. The height is kept, so the scene is sized as it was on the web. */
-  body.embed #bottom { min-height: 150px; }
+  /* The app view has no add button and no credit, so this bar held nothing but
+     dead space: it reserved 150px under the tree and pushed the scene to the top
+     of the screen. It is removed outright and the stage takes the whole height. */
+  body.embed #bottom { display: none; }
+  body.embed #stage { padding: 0; }
+  /* Inside the app the scene may use the full viewport height. The reserve that
+     the browser layout needs for the header and the controls does not apply. */
+  body.embed #scene { max-width: min(100vw, calc(100dvh * 430 / 671)); }
+  /* The three newer designs are drawn on the same canvas but their foliage sits
+     a little above its centre, with the stand and its shadow below. Nudging the
+     canvas down puts the tree in the middle of the screen instead of leaving a
+     band of sky under it. The fir fills its canvas and needs no nudge. */
+  body.embed #scene { transform: translateY(var(--tree-shift, 0%)); }
   .panel h3 { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
   .orn-ring {
     width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%;
@@ -408,6 +418,6 @@
 
 </div>
 
-<script src="./main.js?v=51" defer></script>
+<script src="./main.js?v=52" defer></script>
 </body>
 </html>

@@ -44,10 +44,10 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 const DOC_V = '2026-12-26T11:07Z';
 // Shown in the footer as 'web NN' so the running document can be identified
 // with one question. Bump with every deploy that changes this file.
-const WEB_BUILD = 'web 46';
+const WEB_BUILD = 'web 47';
 const DOC_VERSION_URL = '../doc-version.json';
 
-const CONTENT_V = 16;
+const CONTENT_V = 17;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -111,6 +111,9 @@ const CHANGELOG = {
   ],
   16: [
     'مفتاح إظهار الرسالة بقى التطبيق نفسه هو اللي بيكتبه، فمش بيتأثر بتوكن قديم',
+  ],
+  17: [
+    'الشجرة بقت تاخد الشاشة كلها في التطبيق، مفيش فراغ تحتها',
   ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
@@ -264,6 +267,11 @@ function applyTreeArt() {
   img.src = './img/' + src + '.webp';
   img.srcset = './img/' + small + '.webp 236w, ./img/' + src + '.webp 430w';
   img.dataset.style = style;
+  // How far to nudge the canvas so the tree sits centred in the app view. The
+  // numbers come from each design's own silhouette: its foliage runs from the
+  // top of the canvas to about 79% of it, so the visible tree sits high.
+  const scene = document.getElementById('scene');
+  if (scene) scene.style.setProperty('--tree-shift', style === 'fir' ? '0%' : '8%');
 }
 
 // ---------------------------------------------------------------- numerals
@@ -1040,7 +1048,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form');
     if (form) form.remove();
     const bottom = document.getElementById('bottom');
-    if (bottom) bottom.style.paddingTop = '0';
+    if (bottom) bottom.remove();
   }
   // Each step stands on its own: one that fails must not take the ornaments,
   // the share button and the update card down with it.
