@@ -1,0 +1,67 @@
+{
+ "schema": 1,
+ "version": 2,
+ "lead": "حدّثنا أشكال الزينة بس",
+ "changelog": [
+  "غزالة جديدة مكان القلب",
+  "شرايط وفيونكات على صناديق الهدايا"
+ ],
+ "ornaments": [
+  {
+   "key": "orn_bauble",
+   "name_ar": "كرة",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_bauble.png",
+   "sha256": "7e3a9250523ddb338a1f613b4e3913a9f32e8dec6b7066a975f55405c6e73a2d",
+   "bytes": 23814
+  },
+  {
+   "key": "orn_bell",
+   "name_ar": "جرس",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_bell.png",
+   "sha256": "04dc30ff29bf8b36b119dfcb710fcf44268508aac5d408c07dfddd2fc3377e5b",
+   "bytes": 22520
+  },
+  {
+   "key": "orn_candy_cane",
+   "name_ar": "عصاية سكر",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_candy_cane.png",
+   "sha256": "49822cccd5dd4c5590d4fc4741404745eed0360d4285ebe623b4ae99ea1316ed",
+   "bytes": 22642
+  },
+  {
+   "key": "orn_gazelle",
+   "name_ar": "غزالة",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_gazelle.png",
+   "sha256": "12e7e1c39b6f7182254a2caa952a5ead34dbc4e6d1b66b4423e51d85b7e013e2",
+   "bytes": 46748
+  },
+  {
+   "key": "orn_gift_box",
+   "name_ar": "علبة هدية",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_gift_box.png",
+   "sha256": "48915923831af52b68347da2cc421feb5eb09499f155a7e4e302611728ec97dd",
+   "bytes": 18760
+  },
+  {
+   "key": "orn_reindeer",
+   "name_ar": "رنة",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_reindeer.png",
+   "sha256": "f3e7a12df8b31f6e6e05fc753c9ebe679080b2cc58726b276f982d08325be18d",
+   "bytes": 34870
+  },
+  {
+   "key": "orn_snowman",
+   "name_ar": "رجل تلج",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_snowman.png",
+   "sha256": "6808cb62bab0d01ba30ab4d52ffde57b596dbf9e0b6599ec5128ed1d7dc99337",
+   "bytes": 28005
+  },
+  {
+   "key": "orn_star",
+   "name_ar": "نجمة معلقة",
+   "url": "https://kloog-atef.github.io/christmas-now-public/packs/2/orn_star.png",
+   "sha256": "0a62393abcc1207a58027266c6fad7c2d2a85966755202c5eaada04d5bce356c",
+   "bytes": 33536
+  }
+ ]
+}
