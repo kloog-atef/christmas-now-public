@@ -36,7 +36,7 @@ const EMBED = new URLSearchParams(location.search).get('embed') === '1';
 // Nothing new appears on the tree until the owner accepts it. A content version
 // carries the changelog he reads and the assets it turns on; the page renders
 // the version he has applied and offers the newer one as a card.
-const CONTENT_V = 3;
+const CONTENT_V = 4;
 const CHANGELOG = {
   2: [
     'غزالة جديدة مكان القلب',
@@ -46,10 +46,14 @@ const CHANGELOG = {
     'بقى في زرار في كل رسالة عند صاحب الشجرة: تخليها ظاهرة للزوار أو تفضل خاصة',
     'الرسايل خاصة بشكل افتراضي، ومحدش يشوفها غير لما صاحب الشجرة يظهرها بنفسه',
   ],
+  4: [
+    'أربع أشكال زينة جديدة: بابا نويل، الزحليقة، البيت، والشجرة',
+    'الرنة وعصاية السكر اترسموا من جديد',
+  ],
 };
 // The lead line he asked for: it says the update is only the ornament shapes,
 // so nothing else in the app reads as changed.
-const CHANGELOG_LEAD = 'بقى فيك تتحكم في كل رسالة لوحدها';
+const CHANGELOG_LEAD = 'زينة جديدة على الشجرة';
 
 // Android's WebView can have DOM storage switched off, and then any touch of
 // localStorage throws. That silently killed the update card: the version read
@@ -123,6 +127,8 @@ const CATALOG_V2 = [
   ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
   ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_gazelle', 'غزالة'],
   ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
+  ['orn_santa', 'بابا نويل'], ['orn_sleigh', 'زحليقة'], ['orn_house', 'بيت'],
+  ['orn_tree', 'شجرة'],
 ];
 const IMG_V1 = {
   orn_candy_cane: 'cane', orn_bauble: 'bauble', orn_star: 'star', orn_snowman: 'snowman',
@@ -131,6 +137,8 @@ const IMG_V1 = {
 const IMG_V2 = {
   orn_candy_cane: 'cane', orn_bauble: 'bauble', orn_star: 'star', orn_snowman: 'snowman',
   orn_bell: 'bell', orn_gazelle: 'gazelle', orn_gift_box: 'gift', orn_reindeer: 'reindeer',
+  orn_santa: 'orn_santa', orn_sleigh: 'orn_sleigh', orn_house: 'orn_house',
+  orn_tree: 'orn_tree',
 };
 const catalog = () => (hasV2() ? CATALOG_V2 : CATALOG_V1);
 const SHAPE_AR = Object.fromEntries([...CATALOG_V1, ...CATALOG_V2]);

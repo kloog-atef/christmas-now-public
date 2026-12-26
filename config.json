@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-26T09:06:00Z",
   "strings": {
     "settings.share.title": "شارك شجرتك مع صحابك",
     "settings.share.subtitle": "أي حد معاه اللينك يقدر يزيّنها",
@@ -13,5 +13,72 @@
     "settings.sound": true,
     "settings.about": true
   },
-  "settings": ["share", "sound", "update", "about"]
+  "settings": [
+    "share",
+    "sound",
+    "update",
+    "about"
+  ],
+  "ornaments": [
+    {
+      "key": "orn_bauble",
+      "label": "كرة",
+      "art": "bauble.webp"
+    },
+    {
+      "key": "orn_star",
+      "label": "نجمة",
+      "art": "star.webp"
+    },
+    {
+      "key": "orn_candy_cane",
+      "label": "عصاية سكر",
+      "art": "cane.webp"
+    },
+    {
+      "key": "orn_reindeer",
+      "label": "رنة",
+      "art": "reindeer.webp"
+    },
+    {
+      "key": "orn_snowman",
+      "label": "رجل تلج",
+      "art": "snowman.webp"
+    },
+    {
+      "key": "orn_gift_box",
+      "label": "علبة هدية",
+      "art": "gift.webp"
+    },
+    {
+      "key": "orn_bell",
+      "label": "جرس",
+      "art": "bell.webp"
+    },
+    {
+      "key": "orn_gazelle",
+      "label": "غزالة",
+      "art": "gazelle.webp"
+    },
+    {
+      "key": "orn_santa",
+      "label": "بابا نويل",
+      "art": "orn_santa.webp"
+    },
+    {
+      "key": "orn_sleigh",
+      "label": "زحليقة",
+      "art": "orn_sleigh.webp"
+    },
+    {
+      "key": "orn_house",
+      "label": "بيت",
+      "art": "orn_house.webp"
+    },
+    {
+      "key": "orn_tree",
+      "label": "شجرة",
+      "art": "orn_tree.webp"
+    }
+  ]
 }
