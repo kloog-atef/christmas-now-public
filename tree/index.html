@@ -3,99 +3,174 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>شجرة الكريسماس</title>
+<meta name="theme-color" content="#071b33" />
+<title>Christmas NOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" />
 <style>
+  :root {
+    --sky: #071b33;
+    --sky-2: #0a2440;
+    --surface: rgba(11, 32, 45, .72);
+    --gold: #d9c08a;
+    --gold-soft: rgba(217, 192, 138, .42);
+    --text: #f3f6ff;
+    --muted: #9fb3cc;
+    --red: #b3122b;
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #071b33; }
+  html, body { margin: 0; height: 100%; }
   body {
-    font-family: "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif;
-    color: #f3f6ff;
+    font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    color: var(--text);
+    background: var(--sky);
+    display: flex; flex-direction: column;
+    min-height: 100dvh;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom, 0);
   }
-  canvas { display: block; position: fixed; top: 0; left: 0; right: auto; bottom: auto; width: 100vw; height: 100vh; direction: ltr; }
-  body.embed #top { display: none; }
-  #top {
-    position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0;
-    padding: 16px 18px 0; text-align: center; pointer-events: none;
+  /* ---------- header ---------- */
+  header {
+    padding: calc(10px + env(safe-area-inset-top, 0)) 16px 4px;
+    text-align: center;
+    flex: 0 0 auto;
   }
-  #title { font-size: 25px; font-weight: 800; letter-spacing: 0.2px; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
+  #title { font-size: 21px; font-weight: 700; margin: 0; line-height: 1.3; }
   #count {
-    display: inline-block; margin-top: 8px; font-size: 12.5px; padding: 6px 14px; border-radius: 999px;
-    background: rgba(11,32,45,.62); border: 1px solid rgba(217,192,138,.42); color: #e9dfc2;
-    backdrop-filter: blur(10px); text-shadow: none;
+    display: inline-block; margin-top: 6px; padding: 5px 14px;
+    font-size: 12.5px; font-weight: 600; color: var(--gold);
+    background: var(--surface); border: 1px solid var(--gold-soft); border-radius: 999px;
   }
   #share {
-    position: fixed; top: calc(14px + env(safe-area-inset-top, 0)); inset-inline-start: 16px;
-    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-    background: rgba(11,32,45,.6); border: 1px solid rgba(217,192,138,.4); color: #e9dfc2;
-    backdrop-filter: blur(10px); box-shadow: none; padding: 0; font-size: 17px;
+    position: absolute; top: calc(12px + env(safe-area-inset-top, 0)); inset-inline-start: 14px;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--gold-soft); color: var(--gold);
+    font-size: 16px; cursor: pointer; display: grid; place-items: center;
   }
+  /* ---------- scene ---------- */
+  #stage { flex: 1 1 auto; display: grid; place-items: center; min-height: 0; padding: 4px 0; }
+  #scene {
+    position: relative;
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 430 / 671;
+    max-width: min(100vw, calc((100dvh - 210px) * 430 / 671));
+  }
+  #tree-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; display: block;
+    -webkit-user-select: none; user-select: none; pointer-events: none;
+  }
+  #orn-layer { position: absolute; inset: 0; }
+  .orn {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 13%; aspect-ratio: 1; object-fit: cover;
+    padding: 0; border-radius: 50%;
+    background: #0a223e; border: 1.5px solid var(--gold-soft);
+    cursor: pointer;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.45));
+    transition: transform .15s ease;
+  }
+  .orn:active { transform: translate(-50%, -50%) scale(1.12); }
+  /* snow: a handful of cheap CSS flakes, disabled for reduced motion */
+  .flake {
+    position: absolute; top: -6%; width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(255,255,255,.75); opacity: .8;
+    animation: fall linear infinite;
+    will-change: transform;
+  }
+  @keyframes fall {
+    from { transform: translate3d(0, -10vh, 0); }
+    to { transform: translate3d(6px, 108vh, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .flake { animation: none; display: none; } }
+  /* ---------- bottom ---------- */
   #bottom {
-    position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom, 0));
-    display: flex; justify-content: center; padding: 0 18px;
+    flex: 0 0 auto; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0));
   }
-  button {
-    font: inherit; font-size: 16px; font-weight: 700; border: 0; border-radius: 999px;
-    padding: 15px 22px; color: #fff; background: #b3122b; cursor: pointer;
-    box-shadow: 0 10px 30px rgba(179,18,43,.42);
+  #add-btn {
+    width: 100%; height: 52px; border: 0; border-radius: 26px;
+    background: var(--red); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(179,18,43,.35);
   }
-  #add-btn { width: 100%; font-size: 16.5px; }
+  /* ---------- sheet + form ---------- */
   .panel {
-    position: fixed; left: 12px; right: 12px; bottom: 12px;
-    background: linear-gradient(180deg, rgba(12,38,50,.94), rgba(8,26,36,.97));
-    border: 1px solid rgba(217,192,138,.26); border-radius: 26px;
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 20;
+    background: linear-gradient(180deg, rgba(12,38,50,.97), rgba(8,26,36,.99));
+    border-top: 1px solid var(--gold-soft);
+    border-radius: 22px 22px 0 0;
     padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0));
-    transform: translateY(115%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
-    box-shadow: 0 -14px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
-    max-height: 84vh; overflow-y: auto; backdrop-filter: blur(14px);
+    transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    max-height: 82dvh; overflow-y: auto;
   }
   .panel.open { transform: translateY(0); }
+  .panel h3 { margin: 0; font-size: 19px; font-weight: 700; text-align: center; }
   .orn-ring {
-    width: 92px; height: 92px; margin: 4px auto 12px; border-radius: 50%;
-    border: 1.5px solid rgba(217,192,138,.65); display: grid; place-items: center;
-    background: radial-gradient(circle at 50% 40%, rgba(217,192,138,.16), rgba(8,26,36,.2));
-    box-shadow: 0 0 26px rgba(217,192,138,.18);
+    width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 40%, rgba(217,192,138,.18), rgba(8,26,36,.2));
+    border: 1px solid var(--gold-soft);
   }
-  .orn-ring img { width: 70px; height: 70px; object-fit: cover; border-radius: 50%; }
-  .panel h3 { margin: 0 0 6px; font-size: 23px; text-align: center; }
-  .panel .from { font-size: 12.5px; opacity: .66; margin-bottom: 16px; text-align: center; }
-  .panel .msg {
-    font-size: 17.5px; line-height: 1.75; text-align: center; padding: 14px 16px;
-    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); border-radius: 18px;
+  .orn-ring img { width: 62%; height: auto; }
+  .from { color: var(--muted); font-size: 13px; text-align: center; margin-top: 4px; }
+  .msg {
+    margin-top: 14px; padding: 14px 16px; border-radius: 16px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+    font-size: 15.5px; line-height: 1.7;
   }
-  .panel .reply {
-    margin-top: 14px; padding: 13px 15px; border-radius: 18px; font-size: 15.5px; line-height: 1.6;
+  .reply {
+    margin-top: 10px; padding: 12px 14px; border-radius: 16px;
     background: rgba(28,74,52,.55); border: 1px solid rgba(96,170,120,.4);
+    font-size: 14px; line-height: 1.6;
   }
-  .panel .reply::before { content: "↩ رد صاحب الشجرة"; display: block; font-size: 11.5px; color: #a9d9b8; margin-bottom: 5px; }
-  .panel .cta { width: 100%; margin-top: 16px; }
-  .panel input, .panel textarea {
-    width: 100%; font: inherit; font-size: 15.5px; color: #fff; background: rgba(255,255,255,.06);
-    border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 14px; margin-top: 10px;
+  .reply b { display: block; font-size: 12px; color: #9fd6b3; margin-bottom: 4px; font-weight: 600; }
+  .cta {
+    width: 100%; margin-top: 14px; height: 50px; border: 0; border-radius: 25px;
+    background: var(--red); color: #fff; font-family: inherit; font-size: 16.5px; font-weight: 700;
   }
-  .panel textarea { min-height: 96px; resize: none; }
-  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .close {
+    position: absolute; top: 10px; inset-inline-start: 12px;
+    background: none; border: 0; color: var(--muted); font-size: 18px; padding: 6px; cursor: pointer;
+  }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
   .chip {
-    font-size: 11.5px; padding: 9px 4px; border-radius: 14px; text-align: center;
-    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); cursor: pointer;
+    padding: 8px 4px; border-radius: 14px; text-align: center; font-size: 12px; font-family: inherit;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); color: var(--muted);
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
-  .chip.sel { background: rgba(179,18,43,.85); border-color: rgba(217,192,138,.5); }
-  .err { color: #ffb4b4; font-size: 13px; margin-top: 10px; min-height: 18px; }
-  .close { position: absolute; top: 12px; inset-inline-start: 14px; background: none; box-shadow: none; padding: 6px; font-size: 18px; color: #9fb3cc; border-radius: 50%; }
+  .chip img { width: 26px; height: 26px; }
+  .chip.sel { background: rgba(179,18,43,.85); border-color: var(--gold-soft); color: #fff; }
+  input, textarea {
+    width: 100%; margin-top: 10px; padding: 13px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    color: var(--text); font-family: inherit; font-size: 15.5px;
+  }
+  textarea { min-height: 84px; resize: none; }
+  .err { color: #ff9a9a; font-size: 13px; margin-top: 8px; min-height: 18px; }
 </style>
 </head>
 <body>
-<div id="top">
+<header>
   <div id="title">…</div>
   <div id="count"></div>
-</div>
+</header>
 <button id="share" aria-label="شارك">⇪</button>
+
+<div id="stage">
+  <div id="scene">
+    <img id="tree-img" src="./img/tree.webp" alt="" decoding="async" fetchpriority="high" />
+    <div id="orn-layer"></div>
+  </div>
+</div>
+
 <div id="bottom">
   <button id="add-btn">أضف تزيينة</button>
 </div>
 
 <div class="panel" id="sheet">
   <button class="close" data-close="sheet">✕</button>
-  <div class="orn-ring"><img id="sheet-img" src="./orn/cane.png" alt="" /></div>
+  <div class="orn-ring"><img id="sheet-img" src="./orn/cane.webp" alt="" /></div>
   <h3 id="sheet-name"></h3>
   <div class="from" id="sheet-meta"></div>
   <div class="msg" id="sheet-msg"></div>
@@ -114,56 +189,6 @@
   <button id="send" class="cta">علّقها على الشجرة</button>
 </div>
 
-<script type="module" src="./main.js"></script>
-<script>
-  if (location.search.indexOf('embed=1') !== -1) document.body.classList.add('embed');
-  const chips = document.getElementById('chips');
-  let picked = 'orn_candy_cane';
-  const CATALOG = [
-    ['orn_candy_cane', 'عصاية سكر'], ['orn_bauble', 'كرة'], ['orn_star', 'نجمة'],
-    ['orn_snowman', 'رجل تلج'], ['orn_bell', 'جرس'], ['orn_heart', 'قلب'],
-    ['orn_gift_box', 'علبة هدية'], ['orn_reindeer', 'رنة'],
-  ];
-  for (const [key, label] of CATALOG) {
-    const el = document.createElement('div');
-    el.className = 'chip' + (key === picked ? ' sel' : '');
-    el.textContent = label;
-    el.onclick = () => {
-      picked = key;
-      [...chips.children].forEach((c) => c.classList.remove('sel'));
-      el.classList.add('sel');
-    };
-    chips.appendChild(el);
-  }
-  document.getElementById('add-btn').onclick = () => document.getElementById('form').classList.add('open');
-  document.querySelectorAll('[data-close]').forEach((b) => {
-    b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open');
-  });
-  document.getElementById('sheet').addEventListener('click', (e) => {
-    if (e.target.id === 'sheet') e.currentTarget.classList.remove('open');
-  });
-  document.getElementById('send').onclick = async () => {
-    const name = document.getElementById('name').value.trim();
-    const message = document.getElementById('message').value.trim();
-    const err = document.getElementById('err');
-    err.textContent = '';
-    if (!name) { err.textContent = 'اكتب اسمك'; return; }
-    if (!message) { err.textContent = 'اكتب رسالتك'; return; }
-    document.getElementById('send').disabled = true;
-    try {
-      await window.__app.addOrnament(picked, name, message);
-      document.getElementById('form').classList.remove('open');
-      document.getElementById('message').value = '';
-    } catch (e) {
-      const code = String(e.message || e);
-      err.textContent =
-        code.includes('slot') || code.includes('full') ? 'الشجرة اتملت، جرب شجرة تانية'
-        : code.includes('rate') ? 'علّقت كتير في وقت قصير، استنى شوية'
-        : 'مش قادر أعلقها دلوقتي، جرب تاني';
-    } finally {
-      document.getElementById('send').disabled = false;
-    }
-  };
-</script>
+<script src="./main.js" defer></script>
 </body>
 </html>
