@@ -50,10 +50,34 @@ const CHANGELOG = {
 // The lead line he asked for: it says the update is only the ornament shapes,
 // so nothing else in the app reads as changed.
 const CHANGELOG_LEAD = 'بقى فيك تتحكم في كل رسالة لوحدها';
+
+// Android's WebView can have DOM storage switched off, and then any touch of
+// localStorage throws. That silently killed the update card: the version read
+// failed and the card never opened. Every storage access goes through this,
+// with an in-memory fallback so the page behaves the same either way.
+const memStore = new Map();
+const store = {
+  get(key) {
+    try { const v = localStorage.getItem(key); return v === null ? (memStore.has(key) ? memStore.get(key) : null) : v; }
+    catch (e) { return memStore.has(key) ? memStore.get(key) : null; }
+  },
+  set(key, value) {
+    memStore.set(key, String(value));
+    try { localStorage.setItem(key, String(value)); } catch (e) {}
+  },
+  sessionGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return memStore.get('s:' + key) || null; }
+  },
+  sessionSet(key, value) {
+    memStore.set('s:' + key, String(value));
+    try { sessionStorage.setItem(key, String(value)); } catch (e) {}
+  },
+};
+
 const CONTENT_KEY = 'cn2content';
 const CONTENT_SEEN = 'cn2content_seen';
 const appliedV = () => {
-  const v = parseInt(localStorage.getItem(CONTENT_KEY) || '1', 10);
+  const v = parseInt(store.get(CONTENT_KEY) || '1', 10);
   return isNaN(v) ? 1 : v;
 };
 const hasV2 = () => appliedV() >= 2;
@@ -370,8 +394,8 @@ async function addOrnament(catalogKey, name, message, anonymous) {
   if (!slotRes.ok) throw new Error('slot');
   const slot = await slotRes.json();
   if (!slot) throw new Error('tree_full');
-  let visitor = localStorage.getItem('visitor');
-  if (!visitor) { visitor = Math.random().toString(36).slice(2); localStorage.setItem('visitor', visitor); }
+  let visitor = store.get('visitor');
+  if (!visitor) { visitor = Math.random().toString(36).slice(2); store.set('visitor', visitor); }
   const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/add_decoration', {
     method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -405,8 +429,8 @@ window.cn2CheckFresh = async () => {
     if (!res.ok) return;
     const info = await res.json();
     const serverV = Number(info && info.contentVersion);
-    if (serverV && serverV > CONTENT_V && !sessionStorage.getItem('cn2fresh')) {
-      sessionStorage.setItem('cn2fresh', '1');
+    if (serverV && serverV > CONTENT_V && !store.sessionGet('cn2fresh')) {
+      store.sessionSet('cn2fresh', '1');
       const u = new URL(location.href);
       u.searchParams.set('cb', String(Date.now()));
       location.replace(u.toString());
@@ -432,13 +456,13 @@ function wireContentCard() {
   }
   const openCard = () => { card.classList.add('open'); pill.classList.remove('on'); };
   const closeCard = () => card.classList.remove('open');
-  const seen = parseInt(localStorage.getItem(CONTENT_SEEN) || '0', 10);
+  const seen = parseInt(store.get(CONTENT_SEEN) || '0', 10);
   if (newerContent() && seen < CONTENT_V) openCard();
   else if (newerContent()) pill.classList.add('on');
 
   pill.onclick = openCard;
   document.getElementById('pack-later').onclick = () => {
-    localStorage.setItem(CONTENT_SEEN, String(CONTENT_V));
+    store.set(CONTENT_SEEN, CONTENT_V);
     closeCard();
     if (newerContent()) pill.classList.add('on');
   };
@@ -448,8 +472,8 @@ function wireContentCard() {
     btn.textContent = 'بيتحدّث…';
     // Applying is local: the art is already served, so this is the pointer move
     // plus a repaint. Nothing reloads and the page never goes blank.
-    localStorage.setItem(CONTENT_KEY, String(CONTENT_V));
-    localStorage.setItem(CONTENT_SEEN, String(CONTENT_V));
+    store.set(CONTENT_KEY, CONTENT_V);
+    store.set(CONTENT_SEEN, CONTENT_V);
     applyTreeArt();
     buildChips();
     loadDecorations().catch(() => {});
