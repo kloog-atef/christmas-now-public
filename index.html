@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#071b33" />
+<title>Christmas Tree</title>
+<meta name="description" content="شجرة كريسماس تزيّنها انت واصحابك، وكل زينة بترسالة من اللي علّقها." />
+<link rel="icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<style>
+  :root {
+    --night: #071b33; --night-2: #0a2340; --text: #f3f7fb; --muted: #9fb3c8;
+    --gold: #d9c08a; --gold-soft: rgba(217,192,138,.42); --red: #b3122b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; padding: 28px 22px calc(28px + env(safe-area-inset-bottom, 0));
+    background:
+      radial-gradient(120% 80% at 50% 0%, #0d2b4d 0%, var(--night) 62%, #04101f 100%);
+    color: var(--text);
+    font-family: "Cairo", "Segoe UI", system-ui, -apple-system, sans-serif;
+    text-align: center;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .snow span {
+    position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255,255,255,.8); animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(105vh); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+  main { position: relative; z-index: 1; width: 100%; max-width: 420px; }
+  .icon {
+    width: 104px; height: 104px; border-radius: 26px; display: block; margin: 0 auto 18px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 0 1px var(--gold-soft);
+  }
+  h1 { margin: 0; font-size: 34px; line-height: 1.2; font-weight: 800; letter-spacing: .2px; }
+  .lead { margin: 10px auto 0; max-width: 320px; color: var(--muted); font-size: 15.5px; line-height: 1.7; }
+  .actions { margin-top: 26px; display: flex; flex-direction: column; gap: 12px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 56px; border-radius: 28px; border: 0; text-decoration: none;
+    font-family: inherit; font-size: 17px; font-weight: 700;
+  }
+  .primary { background: var(--red); color: #fff; box-shadow: 0 10px 26px rgba(179,18,43,.38); }
+  .primary:active { transform: translateY(1px); }
+  .secondary {
+    background: rgba(255,255,255,.05); color: var(--text);
+    border: 1px solid var(--gold-soft); font-size: 15.5px;
+  }
+  .meta { margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+  footer { margin-top: 30px; color: rgba(159,179,200,.7); font-size: 12px; line-height: 1.7; }
+  footer a { color: var(--gold); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<main>
+  <img class="icon" src="./icon-192.png" alt="Christmas Tree" width="104" height="104" />
+  <h1>Christmas Tree</h1>
+  <p class="lead">شجرة كريسماس تزيّنها انت واصحابك. كل زينة بتوصل برسالة من اللي علّقها.</p>
+
+  <div class="actions">
+    <a class="btn primary" href="./tree/?tree=u-2964dd5a0f">افتح الشجرة</a>
+    <a class="btn secondary" id="apk" href="./downloads/ChristmasNOW_v2_arm64.apk">نزّل التطبيق</a>
+    <div class="meta" id="ver">أندرويد · تحميل مباشر</div>
+  </div>
+
+  <footer>
+    يعمل على أندرويد ٧ وأحدث · <a href="./downloads/version.json">بيانات آخر إصدار</a>
+  </footer>
+</main>
+
+<script>
+  // Snow, matching the tree scene.
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const box = document.getElementById('snow');
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('span');
+      const size = 3 + Math.random() * 3;
+      s.style.left = (Math.random() * 100).toFixed(1) + '%';
+      s.style.width = size.toFixed(1) + 'px';
+      s.style.height = size.toFixed(1) + 'px';
+      s.style.opacity = (0.35 + Math.random() * 0.5).toFixed(2);
+      s.style.animationDuration = (8 + Math.random() * 8).toFixed(1) + 's';
+      s.style.animationDelay = (-Math.random() * 10).toFixed(1) + 's';
+      box.appendChild(s);
+    }
+  }
+  // The version line reads the same manifest the app's updater uses, so the
+  // number here can never drift from what the app will actually install.
+  fetch('./downloads/version.json', { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((v) => {
+      const el = document.getElementById('ver');
+      el.textContent = 'الإصدار ' + v.versionName + ' · أندرويد ٧ وأحدث · ' +
+        (Math.round(v.size / 1048576 * 10) / 10) + ' ميجا';
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
