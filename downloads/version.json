@@ -1,8 +1,8 @@
 {
-  "versionCode": 45,
-  "versionName": "2.3.13",
+  "versionCode": 46,
+  "versionName": "2.3.14",
   "url": "https://kloog-atef.github.io/christmas-now-public/downloads/ChristmasNOW_v2_arm64.apk",
-  "sha256": "4aef804a2bf94654564e33485fd7a44becf561ebba45ed7fe2c6d2a8dc89be2d",
+  "sha256": "8483565b243ca8bc33a46a3da44d3bfb558c2ef29b52aa4eb0b7f12867c41020",
   "size": 24016661,
-  "notes": "Christmas Tree 2.3.13"
+  "notes": "Christmas Tree 2.3.14"
 }
